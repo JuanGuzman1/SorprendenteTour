@@ -19,10 +19,10 @@ const Whatsapp = () => {
   return (
     <div>
       <a
-        onClick={() =>
-          gtag_report_conversion(
+        onClick={() =>{
+          return gtag_report_conversion(
             "https://api.whatsapp.com/send?phone=+5214441890212&text=Hola%21%20Quisiera%20m%C3%A1s%20informaci%C3%B3n%20sobre%20tours%20."
-          )
+          )}
         }
         href="https://api.whatsapp.com/send?phone=+5214441890212&text=Hola%21%20Quisiera%20m%C3%A1s%20informaci%C3%B3n%20sobre%20tours%20."
         className="float"
