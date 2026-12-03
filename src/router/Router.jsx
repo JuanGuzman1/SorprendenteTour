@@ -1,10 +1,14 @@
+import Guides from "../pages/Guides/Guides";
+import NotFound from "../pages/NotFound/NotFound";
+import { Navigate, useLocation } from "react-router-dom";
+import { publicPaths, privatePaths, legacyRedirects } from "../data/seo";
 import { Routes, Route } from "react-router-dom";
 import Home from "../pages/Home/Home";
 import About from "../pages/About/About";
-import Bundles from "../pages/Bundles/Bundles";
+import Bundles from "../pages/bundles/Bundles";
 import Tours from "../pages/Tours/Tours";
-import Xilitla from "../pages/Bundles/Xilitla/Xilitla";
-import CiudadValles from "../pages/Bundles/CiudadValles/CiudadValles";
+import Xilitla from "../pages/bundles/Xilitla/Xilitla";
+import CiudadValles from "../pages/bundles/CiudadValles/CiudadValles";
 import PlaceTours from "../pages/Tours/PlaceTours/PlaceTours";
 import Zacahuil from "../pages/Tours/Tours/Zacahuil/Zacahuil";
 import Bocoles from "../pages/Tours/Tours/Bocoles/Bocoles";
@@ -19,7 +23,7 @@ import Surrealista from "../pages/Tours4x4/Tours/Surrealista/Surrealista";
 import Nacimiento from "../pages/Tours4x4/Tours/Nacimiento/Nacimiento";
 import Miradores from "../pages/Tours4x4/Tours/Miradores/Miradores";
 import Nanacatli from "../pages/Tours4x4/Tours/Nanacatli/Nanacatli";
-import Contact from "../pages/Contact/Contact";
+import Contact from "../pages/Contact/contact";
 import Terms from "../pages/Terms/Terms";
 import Gallery from "../pages/Gallery/Gallery";
 import HotelsGallery from "../pages/Gallery/Hotels/HotelsGallery";
@@ -27,22 +31,25 @@ import ToursGallery from "../pages/Gallery/Tours/ToursGallery";
 import XilitlaHotels from "../pages/Gallery/Hotels/Xilitla/XilitlaHotels";
 import CiudadVallesHotels from "../pages/Gallery/Hotels/CiudadValles/CiudadVallesHotels";
 import Shop from "../pages/Shop/Shop";
-import Login from "../pages/Login/Login";
-import ConfirmationCode from "../pages/Login/ConfirmationCode";
-import Reservations from "../pages/Reservations/Reservations";
 
 function Router() {
+  const { pathname } = useLocation();
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  if (legacyRedirects[normalized]) return <Navigate to={legacyRedirects[normalized]} replace />;
+  if (![...publicPaths, ...privatePaths].includes(normalized)) return <NotFound />;
   return (
     <Routes>
+      <Route path="/guias" element={<Guides />} />
+      <Route path="/guias/:slug" element={<Guides />} />
+      <Route path="*" element={<NotFound />} />
       <Route path="/" element={<Home />} />
       <Route path="/nosotros" element={<About />} />
       <Route path="/contacto" element={<Contact />} />
       <Route path="/terminos-y-condiciones" element={<Terms />} />
       <Route path="/galeria" element={<Gallery />} />
       <Route path="/checkout" element={<Shop />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/confirmar-registro" element={<ConfirmationCode />} />
-      <Route path="/reservaciones" element={<Reservations />} />
+
+
 
       {/* paquetes */}
       <Route path="/paquetes" element={<Bundles />} />
@@ -68,7 +75,6 @@ function Router() {
       <Route path="/tours4x4/nanacatli" element={<Nanacatli />} />
 
       {/* gallery */}
-      <Route path="/galeria" element={<Gallery />} />
       <Route path="/galeria/tours" element={<ToursGallery />} />
       <Route path="/galeria/hoteles" element={<HotelsGallery />} />
       <Route path="/galeria/hoteles/xilitla" element={<XilitlaHotels />} />

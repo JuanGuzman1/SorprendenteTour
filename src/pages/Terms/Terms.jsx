@@ -13,9 +13,9 @@ const Terms = () => {
       </div>
       <div className="flex flex-col flex-1 justify-center items-center gap-5">
         <section className="m-5">
-          <h1 className="text-center text-[40px] text-[color:var(--green-color)]">
+          <h2 className="text-center text-[40px] text-[color:var(--green-color)]">
             Condiciones del servicio
-          </h1>
+          </h2>
           <p className="text-center text-[20px]">
             Sorprendente Tour se reserva el derecho de modificar itinerarios e
             incluso cancelar actividades por causas fuera de nuestro control
@@ -27,9 +27,9 @@ const Terms = () => {
           </p>
         </section>
         <section className="m-5">
-          <h1 className="text-center text-[40px] text-[color:var(--green-color)]">
+          <h2 className="text-center text-[40px] text-[color:var(--green-color)]">
             Condiciones de Reservación
-          </h1>
+          </h2>
           <p className="text-center text-[20px]">
             Una vez hecho el anticipo del 30% de su paquete el restante 70% se
             tendrá que cubrir el día del primer tour, ya sea en efectivo,
@@ -40,9 +40,9 @@ const Terms = () => {
           </p>
         </section>
         <section className="m-5">
-          <h1 className="text-center text-[40px] text-[color:var(--green-color)]">
+          <h2 className="text-center text-[40px] text-[color:var(--green-color)]">
             Políticas de Cancelación
-          </h1>
+          </h2>
           <p className="text-center text-[20px]">
             En caso de que un cliente desee cancelar algún servicio contratado,
             deberá sujetarse a las siguientes condiciones: Cancelaciones 8 días

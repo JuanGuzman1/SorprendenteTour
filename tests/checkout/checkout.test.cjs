@@ -1,0 +1,145 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { createCheckoutHandler, normalizeContact, priceItems } = require("../../amplify/backend/function/CapturePayment/src/checkout");
+
+function fixture() {
+  const records = new Map();
+  const calls = { create: 0, capture: 0, get: 0 };
+  let active, captured = false, now = Date.parse("2026-12-03T18:00:00Z");
+  const products = {
+    TOUR: { id:"tour-1",name:"Acamayas",pppXilitla:1000,pppValles:1600 },
+    BUNDLE: { id:"bundle-1",name:"Paquete",p2pXilitla:2000,p3pXilitla:1800,p4pXilitla:1600,p5pXilitla:1500,p2pValles:2300 },
+    TOUR4X4: { id:"vehicle-1",name:"Trinidad",quad:900,u2p:1400,rzr900:2500 },
+  };
+  const catalog = { async get(kind, id) { return id === products[kind]?.id ? products[kind] : null; } };
+  const store = {
+    async create(order) { active=order; records.set(order.id,{...order}); },
+    async get(id) { return records.get(id); },
+    async setPayment(id,paymentId) { records.get(id).paymentId=paymentId; },
+    async markFailed(id) { records.get(id).status="CREATE_FAILED"; },
+    async markPaid(id,details) { const order=records.get(id);Object.assign(order,{status:"APPROVED",...details});delete order.ttl;return order; },
+  };
+  const payment = () => ({id:"PAYPAL-1",status:"COMPLETED",purchase_units:[{reference_id:active.id,custom_id:active.id,payments:{captures:[{id:"CAPTURE-1",status:"COMPLETED",amount:{currency_code:"MXN",value:(active.totalCents/100).toFixed(2)}}]}}]});
+  const paypal = {
+    clientId:"public-client-id",
+    async createOrder(order) { calls.create++;active=order;return {id:"PAYPAL-1"}; },
+    async getOrder() { calls.get++;return captured ? payment() : {id:"PAYPAL-1",status:"APPROVED"}; },
+    async capture() { calls.capture++;captured=true;return payment(); },
+  };
+  const handler = createCheckoutHandler({store,catalog,paypal,clock:()=>now,uuid:()=>"order-fixture-1",newToken:()=>"a".repeat(43)});
+  const input = { contact:{email:" ANA@example.com ",phone:"444 189 0212"},acceptedTerms:true,expectedTotalCents:320000,items:[{productId:"tour-1",kind:"TOUR",departure:"ciudad-valles",quantity:2,meal:false}] };
+  const event = (fieldName,input) => ({typeName:fieldName==="guestOrderStatus"?"Query":"Mutation",fieldName,arguments:{input}});
+  const prepare = () => handler(event("prepareGuestOrder",input));
+  const complete = session => handler(event("completeGuestOrder",{orderId:session.orderId,checkoutToken:session.checkoutToken}));
+  return {records,calls,catalog,products,store,paypal,payment,handler,input,event,prepare,complete,setTime:value=>{now=value;}};
+}
+test("guest contact is normalized without an account", () => {
+  assert.deepEqual(normalizeContact({email:" ANA@example.com ",phone:"444 189 0212"}),{email:"ana@example.com",phone:"+524441890212",name:""});
+  assert.equal(normalizeContact({email:"a@example.com",phone:"+1 (415) 555-0123"}).phone,"+14155550123");
+  for(const contact of [{email:"not-email",phone:"4441890212"},{email:"a@example.com",phone:"abc"},{email:"a@example.com\nBcc:x@example.com",phone:"4441890212"}])assert.throws(()=>normalizeContact(contact),/INVALID_CONTACT/);
+});
+test("prepare computes prices from the catalog and stores a private token hash",async()=>{
+  const f=fixture();f.input.expectedTotalCents=1;
+  const prepared=await f.prepare();
+  assert.equal(prepared.totalCents,320000);assert.equal(prepared.priceChanged,true);assert.equal(prepared.email,"ana@example.com");
+  const saved=f.records.get(prepared.orderId);assert.equal(saved.status,"PENDING");assert.equal(saved.totalCents,320000);
+  assert.ok(saved.tokenHash);assert.equal(saved.checkoutToken,undefined);assert.notEqual(saved.tokenHash,prepared.checkoutToken);
+});
+test("tour meals and group package occupancy use the published calculation",async()=>{
+  const f=fixture();
+  const [tour]=await priceItems([{kind:"TOUR",productId:"tour-1",departure:"xilitla",quantity:3,meal:true}],f.catalog);
+  assert.equal(tour.lineTotalCents,360000);
+  const [bundle]=await priceItems([{kind:"BUNDLE",productId:"bundle-1",departure:"xilitla",quantity:6,meal:true}],f.catalog);
+  assert.equal(bundle.lineTotalCents,900000);assert.equal(bundle.meal,true);
+});
+test("4x4 uses the selected vehicle rate per unit",async()=>{
+  const f=fixture();const [item]=await priceItems([{kind:"TOUR4X4",productId:"vehicle-1",departure:"xilitla",quantity:2,meal:false,vehicle:"rzr900"}],f.catalog);
+  assert.equal(item.lineTotalCents,500000);assert.equal(item.vehicleLabel,"RZR 900");
+});
+test("invalid product, quantities and vehicle selections cannot create a payment",async()=>{
+  for(const change of [{quantity:1},{quantity:13},{productId:"missing"},{kind:"BAD"},{departure:"other"},{meal:"yes"}]){
+    const f=fixture();Object.assign(f.input.items[0],change);await assert.rejects(f.prepare());assert.equal(f.calls.create,0);assert.equal(f.records.size,0);
+  }
+  const f=fixture();await assert.rejects(priceItems([{kind:"TOUR4X4",productId:"vehicle-1",departure:"ciudad-valles",quantity:1,meal:false,vehicle:"quad"}],f.catalog),/INVALID_CART/);
+});
+test("unavailable tariffs stop before creating an order",async()=>{
+  const f=fixture();f.products.TOUR.pppValles=0;await assert.rejects(f.prepare(),/UNAVAILABLE_PRICE/);assert.equal(f.records.size,0);
+});
+test("terms acceptance is required before storing the order",async()=>{
+  const f=fixture();f.input.acceptedTerms=false;await assert.rejects(f.prepare(),/TERMS_REQUIRED/);assert.equal(f.records.size,0);
+});
+test("verified capture marks the order paid and repeated confirmations do not charge again",async()=>{
+  const f=fixture(),session=await f.prepare();const result=await f.complete(session);
+  assert.equal(result.status,"APPROVED");assert.equal(result.email,"ana@example.com");assert.equal(result.notificationStatus,"PENDING");
+  assert.equal(f.records.get(session.orderId).ttl,undefined);
+  const repeated=await f.complete(session);assert.equal(repeated.id,result.id);assert.equal(f.calls.capture,1);
+});
+test("a caller without the checkout token cannot read or capture an order",async()=>{
+  const f=fixture(),session=await f.prepare();
+  await assert.rejects(f.complete({...session,checkoutToken:"b".repeat(43)}),/ORDER_NOT_FOUND/);
+  await assert.rejects(f.handler(f.event("guestOrderStatus",{orderId:session.orderId,checkoutToken:"wrong"})),/ORDER_NOT_FOUND/);
+  assert.equal(f.calls.capture,0);
+});
+
+test("a minimal capture response is reconciled with the full PayPal order",async()=>{
+  for(const minimal of [true,false]) {
+    const f=fixture(),session=await f.prepare(),capture=f.paypal.capture;
+    f.paypal.capture=async(...args)=>{
+      const payment=await capture(...args);
+      if(minimal)return {id:payment.id,status:payment.status};
+      delete payment.purchase_units[0].custom_id;
+      return payment;
+    };
+    assert.equal((await f.complete(session)).status,"APPROVED");
+    assert.equal(f.calls.capture,1);assert.equal(f.calls.get,2);
+  }
+});
+
+test("missing metadata never bypasses reference validation after reconciliation",async()=>{
+  const f=fixture(),session=await f.prepare();let gets=0;
+  f.paypal.capture=async()=>({id:"PAYPAL-1",status:"COMPLETED"});
+  f.paypal.getOrder=async()=>{
+    if(!gets++)return {id:"PAYPAL-1",status:"APPROVED"};
+    const payment=f.payment();payment.purchase_units[0].custom_id="another-order";return payment;
+  };
+  await assert.rejects(f.complete(session),/PAYMENT_MISMATCH/);
+  assert.equal(f.records.get(session.orderId).status,"PENDING");
+});
+test("reading a pending receipt has no payment side effects",async()=>{
+  const f=fixture(),session=await f.prepare();const result=await f.handler(f.event("guestOrderStatus",{orderId:session.orderId,checkoutToken:session.checkoutToken}));
+  assert.equal(result.status,"PENDING");assert.equal(f.calls.capture,0);assert.equal(f.calls.get,0);
+});
+test("unapproved PayPal orders remain pending",async()=>{
+  const f=fixture(),session=await f.prepare();f.paypal.getOrder=async()=>({status:"CREATED"});
+  await assert.rejects(f.complete(session),/PAYMENT_NOT_APPROVED/);assert.equal(f.calls.capture,0);assert.equal(f.records.get(session.orderId).status,"PENDING");
+});
+test("capture failures do not mark an unpaid order approved",async()=>{
+  const f=fixture(),session=await f.prepare();f.paypal.capture=async()=>{throw Error("provider unavailable");};
+  await assert.rejects(f.complete(session),/CONFIRMATION_PENDING/);assert.equal(f.records.get(session.orderId).status,"PENDING");
+});
+test("a captured payment recovers after a database failure without another charge",async()=>{
+  const f=fixture(),session=await f.prepare();const original=f.store.markPaid;let fail=true;
+  f.store.markPaid=async(...args)=>{if(fail){fail=false;throw Error("database offline");}return original(...args);};
+  await assert.rejects(f.complete(session),/CONFIRMATION_PENDING/);assert.equal(f.calls.capture,1);
+  assert.equal((await f.complete(session)).status,"APPROVED");assert.equal(f.calls.capture,1);
+});
+test("mismatched amounts, currency and purchase references are never marked approved",async()=>{
+  for(const mutate of [payment=>payment.purchase_units[0].payments.captures[0].amount.value="1.00",payment=>payment.purchase_units[0].payments.captures[0].amount.currency_code="USD",payment=>payment.purchase_units[0].custom_id="another-order"]){
+    const f=fixture(),session=await f.prepare();f.paypal.capture=async()=>{const payment=f.payment();mutate(payment);return payment;};
+    await assert.rejects(f.complete(session),/PAYMENT_MISMATCH/);assert.equal(f.records.get(session.orderId).status,"PENDING");
+  }
+});
+test("pending provider settlements are not treated as completed",async()=>{
+  const f=fixture(),session=await f.prepare();f.paypal.capture=async()=>{const payment=f.payment();payment.purchase_units[0].payments.captures[0].status="PENDING";return payment;};
+  await assert.rejects(f.complete(session),/PAYMENT_PENDING/);assert.equal(f.records.get(session.orderId).status,"PENDING");
+});
+test("expired quotes stop new captures but can reconcile a previously completed payment",async()=>{
+  const f=fixture(),session=await f.prepare();f.setTime(Date.parse("2026-12-03T20:00:00Z"));
+  await assert.rejects(f.complete(session),/QUOTE_EXPIRED/);assert.equal(f.calls.capture,0);
+  f.paypal.getOrder=async()=>f.payment();assert.equal((await f.complete(session)).status,"APPROVED");assert.equal(f.calls.capture,0);
+});
+test("a provider creation failure cannot produce a paid order",async()=>{
+  const f=fixture();f.paypal.createOrder=async()=>{throw Error("secret must not reach clients");};
+  await assert.rejects(f.prepare(),error=>error.code==="PAYMENT_UNAVAILABLE"&&!error.message.includes("secret"));
+  assert.equal(f.records.get("order-fixture-1").status,"CREATE_FAILED");
+});

@@ -13,7 +13,7 @@ import "./XilitlaHotels.scss";
 
 const XilitlaHotels = () => {
   return (
-    <div className="xilitla-hotels">
+    <div className="xilitla-hotels legacy-page">
       <div
         className={`header-gallery-xilitla bg-cover bg-center rounded-br-3xl flex justify-center items-center`}
       >
@@ -30,31 +30,31 @@ const XilitlaHotels = () => {
           </p>
         </div>
         <div className="mt-5">
-          <h1 className="text-[30px] text-center">HOTEL CASA BLANCA</h1>
+          <h2 className="text-[30px] text-center">HOTEL CASA BLANCA</h2>
           <ImageGallery data={hotelCasaBlanca} />
         </div>
         <div className="mt-5">
-          <h1 className="text-[30px] text-center">HOTEL CAFE Y NARANJA</h1>
+          <h2 className="text-[30px] text-center">HOTEL CAFE Y NARANJA</h2>
           <ImageGallery data={hotelCafeNaranja} />
         </div>
         <div className="mt-5">
-          <h1 className="text-[30px] text-center">HOTEL CAMINO SURREAL</h1>
+          <h2 className="text-[30px] text-center">HOTEL CAMINO SURREAL</h2>
           <ImageGallery data={hotelCaminoSurreal} />
         </div>
         <div className="mt-5">
-          <h1 className="text-[30px] text-center">HOTEL MAGNOLIA</h1>
+          <h2 className="text-[30px] text-center">HOTEL MAGNOLIA</h2>
           <ImageGallery data={hotelMagnolia} />
         </div>
         <div className="mt-5">
-          <h1 className="text-[30px] text-center">HOTEL REAL DE LUA</h1>
+          <h2 className="text-[30px] text-center">HOTEL REAL DE LUA</h2>
           <ImageGallery data={hotelRealDeLua} />
         </div>
         <div className="mt-5">
-          <h1 className="text-[30px] text-center">HOTEL SIERRA LINDA</h1>
+          <h2 className="text-[30px] text-center">HOTEL SIERRA LINDA</h2>
           <ImageGallery data={hotelSierraLinda} />
         </div>
         <div className="mt-5">
-          <h1 className="text-[30px] text-center">HOTEL ZIYAKETZAS</h1>
+          <h2 className="text-[30px] text-center">HOTEL ZIYAKETZAS</h2>
           <ImageGallery data={hotelZiyaketzas} />
         </div>
       </div>

@@ -15,6 +15,11 @@
     },
     "s3Key": {
       "Type": "String"
+    },
+    "CatalogApiId": {
+      "Type": "String",
+      "Default": "grdgzegfergcbi4kcscybq54ja",
+      "Description": "Existing AppSync API ID used by the Tour, Bundle and Tour4x4 tables."
     }
   },
   "Conditions": {
@@ -69,6 +74,21 @@
             },
             "REGION": {
               "Ref": "AWS::Region"
+            },
+            "CHECKOUT_TABLE": {
+              "Ref": "CheckoutTable"
+            },
+            "CHECKOUT_SETTINGS_SECRET_ARN": {
+              "Ref": "CheckoutSettingsSecret"
+            },
+            "CATALOG_TOUR_TABLE": {
+              "Fn::Sub": "Tour-${CatalogApiId}-${env}"
+            },
+            "CATALOG_BUNDLE_TABLE": {
+              "Fn::Sub": "Bundle-${CatalogApiId}-${env}"
+            },
+            "CATALOG_TOUR4X4_TABLE": {
+              "Fn::Sub": "Tour4x4-${CatalogApiId}-${env}"
             }
           }
         },
@@ -78,9 +98,10 @@
             "Arn"
           ]
         },
-        "Runtime": "nodejs18.x",
+        "Runtime": "nodejs24.x",
         "Layers": [],
-        "Timeout": 25
+        "Timeout": 30,
+        "MemorySize": 256
       }
     },
     "LambdaExecutionRole": {
@@ -164,6 +185,104 @@
           ]
         }
       }
+    },
+    "CheckoutTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "id",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "id",
+            "KeyType": "HASH"
+          }
+        ],
+        "SSESpecification": {
+          "SSEEnabled": true
+        },
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true
+        },
+        "TimeToLiveSpecification": {
+          "AttributeName": "ttl",
+          "Enabled": true
+        },
+        "StreamSpecification": {
+          "StreamViewType": "NEW_AND_OLD_IMAGES"
+        }
+      }
+    },
+    "CheckoutSettingsSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Description": "Private checkout and notification settings for Sorprendente Tour. Configure after first deployment.",
+        "SecretString": "{\"paypal\":{\"clientId\":\"\",\"secret\":\"\",\"baseUrl\":\"https://api-m.sandbox.paypal.com\"},\"email\":{\"sender\":\"\",\"company\":\"sorprendentetour@gmail.com\"},\"whatsapp\":{\"enabled\":false,\"recipient\":\"524441890212\",\"phoneNumberId\":\"\",\"accessToken\":\"\",\"apiVersion\":\"\",\"templateName\":\"pedido_recibido\",\"language\":\"es_MX\"}}"
+      }
+    },
+    "CheckoutPolicy": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyName": "GuestCheckoutStorage",
+        "Roles": [
+          {
+            "Ref": "LambdaExecutionRole"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "dynamodb:GetItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem"
+              ],
+              "Resource": {
+                "Fn::GetAtt": [
+                  "CheckoutTable",
+                  "Arn"
+                ]
+              }
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "dynamodb:GetItem"
+              ],
+              "Resource": [
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/Tour-${CatalogApiId}-${env}"
+                },
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/Bundle-${CatalogApiId}-${env}"
+                },
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/Tour4x4-${CatalogApiId}-${env}"
+                }
+              ]
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "secretsmanager:GetSecretValue"
+              ],
+              "Resource": {
+                "Ref": "CheckoutSettingsSecret"
+              }
+            }
+          ]
+        }
+      }
     }
   },
   "Outputs": {
@@ -196,6 +315,32 @@
           "LambdaExecutionRole",
           "Arn"
         ]
+      }
+    },
+    "CheckoutTableName": {
+      "Value": {
+        "Ref": "CheckoutTable"
+      }
+    },
+    "CheckoutTableArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "CheckoutTable",
+          "Arn"
+        ]
+      }
+    },
+    "CheckoutStreamArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "CheckoutTable",
+          "StreamArn"
+        ]
+      }
+    },
+    "CheckoutSettingsSecretArn": {
+      "Value": {
+        "Ref": "CheckoutSettingsSecret"
       }
     }
   }

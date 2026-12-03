@@ -8,7 +8,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 function Login() {
   const [isSignIn, setIsSignIn] = useState(true);
   return (
-    <div>
+    <div className="legacy-page">
       <div
         className={`header bg-cover bg-center rounded-br-3xl flex justify-center items-center`}
       >
@@ -41,10 +41,10 @@ function SignIn({ setIsSignIn }) {
 
   return (
     <div className="flex flex-col items-center mt-14">
-      <div className="shadow-md p-9 w-1/4 rounded-md">
-        <h1 className="text-xl font-medium">
+      <div className="auth-card shadow-md p-6 rounded-md">
+        <h2 className="text-xl font-medium">
           Ingresa tus datos para iniciar sesión
-        </h1>
+        </h2>
         <div className="mt-7">
           <h2>Correo electrónico</h2>
           <input
@@ -149,7 +149,7 @@ function SignUp({ setIsSignIn }) {
   return (
     <div className="flex md:justify-evenly md:flex-row flex-col mt-14">
       <div className="shadow-md p-9 md:w-1/4 rounded-md">
-        <h1 className="text-xl">Ingresa tus datos para registrarte</h1>
+        <h2 className="text-xl">Ingresa tus datos para registrarte</h2>
         <div className="mt-4">
           <h2>Nombre completo (*)</h2>
           <input
@@ -225,9 +225,9 @@ function SignUp({ setIsSignIn }) {
         </div>
       </div>
       <div className="shadow-lg p-9 md:w-1/4 h-1/2 rounded-md">
-        <h1 className="text-xl font-semibold pb-5">
+        <h2 className="text-xl font-semibold pb-5">
           La contraseña debe contener:{" "}
-        </h1>
+        </h2>
         <div className="flex my-3 ml-2">
           {passwordPolicy.numCharacters ? (
             <CheckCircleIcon className="mr-2 text-primary" />

@@ -68,6 +68,23 @@
       "providerPlugin": "awscloudformation",
       "service": "Lambda"
     },
+    "OrderNotifications": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "CheckoutTableName",
+            "CheckoutTableArn",
+            "CheckoutStreamArn",
+            "CheckoutSettingsSecretArn"
+          ],
+          "category": "function",
+          "resourceName": "CapturePayment"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
     "contactformsubmitter": {
       "build": true,
       "dependsOn": [

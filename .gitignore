@@ -43,3 +43,9 @@ amplifytools.xcconfig
 .secret-*
 **.sample
 #amplify-do-not-edit-end
+
+# Local audit screenshots and intermediate files
+/tmp/
+
+# Private payment and notification configuration
+/checkout-settings.local.json

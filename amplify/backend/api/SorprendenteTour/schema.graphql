@@ -4,7 +4,7 @@ enum OrderStatus {
   APPROVED
 }
 
-type Order @model @auth(rules: [{ allow: public }]) {
+type Order @model @auth(rules: [{ allow: private, provider: iam }]) {
   id: ID!
   cart: String
   total: String
@@ -12,7 +12,7 @@ type Order @model @auth(rules: [{ allow: public }]) {
   User: User @hasOne
 }
 
-type Bundle @model @auth(rules: [{ allow: public }]) {
+type Bundle @model @auth(rules: [{ allow: public, operations: [read] }, { allow: private, provider: iam }]) {
   id: ID!
   name: String
   p2pXilitla: Float
@@ -30,7 +30,7 @@ enum PhoneType {
   CELULAR
 }
 
-type ContactForm @model @auth(rules: [{ allow: public }]) {
+type ContactForm @model @auth(rules: [{ allow: public, operations: [create] }, { allow: private, provider: iam }]) {
   id: ID!
   name: String
   email: String
@@ -40,14 +40,14 @@ type ContactForm @model @auth(rules: [{ allow: public }]) {
   message: String
 }
 
-type Tour @model @auth(rules: [{ allow: public }]) {
+type Tour @model @auth(rules: [{ allow: public, operations: [read] }, { allow: private, provider: iam }]) {
   id: ID!
   name: String
   pppValles: Float
   pppXilitla: Float
 }
 
-type Tour4x4 @model @auth(rules: [{ allow: public }]) {
+type Tour4x4 @model @auth(rules: [{ allow: public, operations: [read] }, { allow: private, provider: iam }]) {
   id: ID!
   name: String
   quad: Float
@@ -57,7 +57,7 @@ type Tour4x4 @model @auth(rules: [{ allow: public }]) {
   defender: Float
 }
 
-type User @model @auth(rules: [{ allow: public }]) {
+type User @model @auth(rules: [{ allow: private, provider: iam }]) {
   id: ID!
   email: String!
   name: String!
@@ -66,17 +66,21 @@ type User @model @auth(rules: [{ allow: public }]) {
 }
 
 type Mutation {
-  createPaymentIntent(amount: Float!): PaymentIntent!
-    @function(name: "CreatePaymentIntent-${env}")
-  capturePayment(orderId: String!): Payment!
+  prepareGuestOrder(input: GuestCheckoutInput!): GuestPaymentIntent!
+    @function(name: "CapturePayment-${env}")
+  completeGuestOrder(input: GuestOrderAccessInput!): GuestReceipt!
     @function(name: "CapturePayment-${env}")
 }
 
-type PaymentIntent {
-  id: String!
-  status: String!
+type Query {
+  guestOrderStatus(input: GuestOrderAccessInput!): GuestReceipt!
+    @function(name: "CapturePayment-${env}")
 }
 
-type Payment {
-  data: String!
-}
+enum GuestProductKind { TOUR BUNDLE TOUR4X4 }
+input GuestContactInput { email: String!, phone: String!, name: String }
+input GuestCartItemInput { productId: ID!, kind: GuestProductKind!, departure: String!, quantity: Int!, meal: Boolean!, vehicle: String }
+input GuestCheckoutInput { contact: GuestContactInput!, items: [GuestCartItemInput!]!, acceptedTerms: Boolean!, expectedTotalCents: Int! }
+input GuestOrderAccessInput { orderId: ID!, checkoutToken: String! }
+type GuestPaymentIntent { orderId: ID!, paymentId: String!, checkoutToken: String!, paypalClientId: String!, totalCents: Int!, currency: String!, cartJson: String!, email: String!, phone: String!, priceChanged: Boolean! }
+type GuestReceipt { id: ID!, status: String!, totalCents: Int!, currency: String!, email: String!, phone: String!, cartJson: String!, paymentId: String!, createdAt: String!, paidAt: String, notificationStatus: String! }

@@ -1,0 +1,4 @@
+.image-gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; width: 100%; max-width: 1120px; margin: 20px auto; }
+.image-gallery img, .image-gallery video { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; }
+@media(max-width: 900px) { .image-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width: 500px) { .image-gallery { grid-template-columns: 1fr; } }

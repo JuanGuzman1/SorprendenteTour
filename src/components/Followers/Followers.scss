@@ -1,0 +1,22 @@
+.followers-section { padding: 64px 0; background: #edf5ee; border-block: 1px solid #dce7df; }
+.followers-heading { max-width: 700px; margin: 0 auto 36px; text-align: center; }
+.followers-heading h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 700; letter-spacing: -.025em; }
+.followers-heading > p:last-child { margin-top: 16px; line-height: 1.7; color: var(--muted); }
+.followers-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.follower-stat { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 32px 20px; border: 1px solid #d2e3d7; border-radius: 16px; background: #fcfdfb; }
+.follower-icon { display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0; color: #087c42; border-radius: 50%; background: #e5f1e7; }
+.follower-icon svg { font-size: 28px; }
+.followers-number { color: #075448; font-size: clamp(2rem, 3.1vw, 2.9rem); font-weight: 750; line-height: 1.1; font-variant-numeric: tabular-nums; min-height: 1.1em; margin-bottom: 10px; }
+.follower-stat h3 { font-size: 18px; font-weight: 700; }
+.followers-label { color: var(--muted); font-size: 14px; margin-top: 4px; }
+@media (min-width: 768px) and (max-width: 1050px) {
+  .followers-grid { gap: 16px; }
+  .follower-stat { flex-direction: column; gap: 16px; text-align: center; }
+}
+@media (max-width: 767px) {
+  .followers-section { padding-block: 40px; }
+  .followers-heading { margin-bottom: 28px; }
+  .followers-grid { grid-template-columns: 1fr; gap: 12px; }
+  .follower-stat { justify-content: flex-start; gap: 24px; padding: 22px 26px; }
+  .followers-number { font-size: 2.5rem; margin-bottom: 6px; }
+}

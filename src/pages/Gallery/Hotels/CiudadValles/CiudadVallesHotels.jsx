@@ -11,7 +11,7 @@ import {
 
 const CiudadVallesHotels = () => {
   return (
-    <div className="valles-hotels">
+    <div className="valles-hotels legacy-page">
       <div
         className={`header-gallery-valles bg-cover bg-center rounded-br-3xl flex justify-center items-center`}
       >
@@ -30,23 +30,23 @@ const CiudadVallesHotels = () => {
         </div>
 
         <div className="mt-5">
-          <h1 className="text-[30px] text-center">HOTEL VALLES</h1>
+          <h2 className="text-[30px] text-center">HOTEL VALLES</h2>
           <ImageGallery data={hotelHotelValles} />
         </div>
         <div className="mt-5">
-          <h1 className="text-[30px] text-center">HOTEL HUAXTECA INN</h1>
+          <h2 className="text-[30px] text-center">HOTEL HUAXTECA INN</h2>
           <ImageGallery data={hotelHuaxtecaInn} />
         </div>
         <div className="mt-5">
-          <h1 className="text-[30px] text-center">HOTEL POPEYE</h1>
+          <h2 className="text-[30px] text-center">HOTEL POPEYE</h2>
           <ImageGallery data={hotelPopeye} />
         </div>
         <div className="mt-5">
-          <h1 className="text-[30px] text-center">HOTEL PIÑA</h1>
+          <h2 className="text-[30px] text-center">HOTEL PIÑA</h2>
           <ImageGallery data={hotelPiña} />
         </div>
         <div className="mt-5">
-          <h1 className="text-[30px] text-center">GRANN HOTEL</h1>
+          <h2 className="text-[30px] text-center">GRANN HOTEL</h2>
           <ImageGallery data={hotelGrannHotel} />
         </div>
       </div>

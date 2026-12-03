@@ -5,7 +5,7 @@ import { tours } from "../../../data/images";
 
 const ToursGallery = () => {
   return (
-    <div className="tours-gallery">
+    <div className="tours-gallery legacy-page">
       <div
         className={`header-tours-gallery bg-cover bg-center rounded-br-3xl flex justify-center items-center`}
       >
@@ -20,9 +20,9 @@ const ToursGallery = () => {
         </div>
 
         <div className="mt-5">
-          <h1 className="text-[30px] text-center">
+          <h2 className="text-[30px] text-center">
             FOTOS DE NUESTROS TOURS Y PARAJES
-          </h1>
+          </h2>
           <ImageGallery data={tours} />
         </div>
       </div>

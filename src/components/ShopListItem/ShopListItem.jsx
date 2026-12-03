@@ -1,38 +1,24 @@
 import React from "react";
-import { formatCurrency } from "../../utils/hooks";
 import CloseIcon from "@mui/icons-material/Close";
 import { useCartContext } from "../../context/CartContext";
+import { formatMoney } from "../../utils/guestCheckout";
 
-function ShopListItem({ item, index}) {
-  const { cart, setCart } = useCartContext();
-
-  const onRemoveItem = () => {
-    setCart(cart.filter((element, i) => i !== index));
-  };
-
+export default function ShopListItem({ item, index, readOnly = false }) {
+  const { setCart } = useCartContext();
+  const vehicle = item.kind === "TOUR4X4" || Boolean(item.numUnits);
+  const quantity = item.quantity || item.numPeople || item.numUnits;
+  const cents = item.lineTotalCents ?? Math.round(item.price * 100);
   return (
-    <div className="flex justify-between bg-white p-2 m-2 items-center">
-      <div>
-        {/* image */}
-        <img src="assets/logo.png" class="ml-4 h-20" alt="Sorprendente Tour" />
+    <article className="checkout-line-item">
+      <div className="checkout-item-details">
+        <h3>{item.name}</h3>
+        <p>{quantity} {vehicle ? (quantity === 1 ? "vehículo" : "vehículos") : "personas"}</p>
+        {item.departure && <p>Salida desde {item.departure === "xilitla" ? "Xilitla" : "Ciudad Valles"}</p>}
+        {item.vehicleLabel && <p>{item.vehicleLabel}</p>}
+        {!vehicle && <p>{item.meal || item.breakfast === "si" ? "Alimentos incluidos en la opción elegida" : "Sin alimentos adicionales"}</p>}
       </div>
-      <div>
-        {/* description */}
-        <h1 className="pb-3 text-xl font-medium">{item?.name}</h1>
-        <p className="text-sm">No. Personas: {item?.numPeople}</p>
-        <p className="text-sm">Con desayuno: {item?.breakfast}</p>
-      </div>
-      <div>
-        {/* price */}
-        <h2 className="text-xl text-primary font-medium">
-          ${formatCurrency(item?.price)}
-        </h2>
-      </div>
-      <button onClick={onRemoveItem}>
-        <CloseIcon />
-      </button>
-    </div>
+      <p className="checkout-item-price">{formatMoney(cents)}<span>MXN</span></p>
+      {!readOnly && <button className="remove-item" type="button" aria-label={"Quitar " + item.name + " del carrito"} onClick={() => setCart(previous => previous.filter((_, itemIndex) => itemIndex !== index))}><CloseIcon /></button>}
+    </article>
   );
 }
-
-export default ShopListItem;

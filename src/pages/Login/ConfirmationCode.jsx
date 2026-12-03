@@ -23,17 +23,17 @@ function ConfirmationCode() {
   };
 
   return (
-    <div>
+    <div className="legacy-page">
       <div
         className={`header bg-cover bg-center rounded-br-3xl flex justify-center items-center`}
       >
         <h1 className="text-white font-bold text-[50px]">Confirmar registro</h1>
       </div>
       <div className="flex justify-center items-center mt-20 ">
-        <div className="shadow-lg p-9 w-1/2">
-          <h1 className="text-2xl font-semibold">
+        <div className="auth-card shadow-lg p-6">
+          <h2 className="text-2xl font-semibold">
             Confirma tu correo electronico
-          </h1>
+          </h2>
           <h3 className="text-lg">
             hemos enviado un codigo de confirmacion a tu correo electronico{" "}
             <span className="font-semibold">{email}</span>, por favor ingresa el
@@ -43,7 +43,7 @@ function ConfirmationCode() {
             <h2 className="font-medium">Codigo de confirmacion (*)</h2>
             <input
               type="text"
-              className="w-1/2 mt-2"
+              className="w-full mt-2"
               onChange={(e) => setCode(e.target.value)}
             />
           </div>

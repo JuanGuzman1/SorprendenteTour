@@ -1,0 +1,20 @@
+.route-motion { animation: page-enter .32s ease-out both; }
+.scroll-reveal { opacity: 0; transform: translate3d(0,18px,0); transition: opacity .55s ease-out var(--reveal-delay,0ms), transform .55s cubic-bezier(.2,.65,.3,1) var(--reveal-delay,0ms); }
+.scroll-reveal.is-revealed { opacity: 1; transform: translate3d(0,0,0); }
+.cart-count { animation: cart-badge-in .3s ease-out both; }
+.button { transition: background .2s, box-shadow .2s, transform .2s; }
+.button:active { transform: translateY(1px); }
+@media(hover:hover) and (pointer:fine) {
+ .button:hover { transform: translateY(-2px); box-shadow: 0 5px 14px #002c2c17; }
+ .experience-card { transition: transform .25s ease, box-shadow .25s ease, opacity .55s ease; }
+ .experience-card:not(.scroll-reveal):hover { transform: translateY(-5px); box-shadow: 0 14px 30px #002c2c12; }
+ .nav-icon { transition: background .2s, transform .2s; }
+ .nav-icon:hover { transform: scale(1.07); }
+}
+@keyframes page-enter { from { opacity:.94; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+@keyframes cart-badge-in { from { opacity:0; transform:scale(.5); } to { opacity:1; transform:scale(1); } }
+@media(prefers-reduced-motion:reduce) {
+ .route-motion, .cart-count { animation:none; }
+ .scroll-reveal, .scroll-reveal.is-revealed { opacity:1; transform:none; transition:none; }
+ .button:hover, .button:active, .experience-card:hover, .nav-icon:hover { transform:none; }
+}

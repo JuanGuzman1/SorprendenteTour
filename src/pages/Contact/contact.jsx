@@ -1,149 +1,102 @@
 import React, { useState } from "react";
-import "./Contact.scss";
 import { createContactForm } from "../../graphql/mutations";
 import { API, graphqlOperation } from "aws-amplify";
 import toast from "react-hot-toast";
-
-const Contact = () => {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [phoneType, setPhoneType] = useState("LOCAL");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-
-  const onFormSubmit = async () => {
+import { WhatsAppLink } from "../../components/booking/BookingIntro";
+export default function Contact() {
+  const initial = {
+    name: "",
+    email: "",
+    phone: "",
+    phoneType: "CELULAR",
+    subject: "",
+    message: ""
+  };
+  const [fields, setFields] = useState(initial);
+  const [sending, setSending] = useState(false);
+  const [status, setStatus] = useState("");
+  const change = event => setFields({
+    ...fields,
+    [event.target.name]: event.target.value
+  });
+  const submit = async event => {
+    event.preventDefault();
+    if (sending) return;
+    if (!fields.name.trim() || !fields.subject.trim() || !fields.message.trim()) {
+      setStatus("Completa tu nombre, el asunto y tu mensaje.");
+      return;
+    }
+    setSending(true);
+    setStatus("");
     try {
-      const response = await API.graphql(
-        graphqlOperation(createContactForm, {
-          input: {
-            name,
-            email,
-            phone,
-            phoneType,
-            subject,
-            message,
-          },
-        })
-      );
-      if (response) {
-        toast.success("Mensaje enviado!, nos pondremos en contacto contigo.", {
-          duration: 5000,
-        });
-        cleanFields();
-      }
-    } catch (error) {
-      console.log(error);
+      const response = await API.graphql(graphqlOperation(createContactForm, {
+        input: Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value.trim()]))
+      }));
+      if (!response.data?.createContactForm || response.errors?.length) throw new Error("No se pudo enviar");
+      toast.success("Mensaje enviado. Nos pondremos en contacto contigo.");
+      setStatus("Mensaje enviado. Gracias por escribirnos.");
+      setFields(initial);
+    } catch {
+      setStatus("No pudimos enviar tu mensaje. Intenta de nuevo o contáctanos por WhatsApp.");
+    } finally {
+      setSending(false);
     }
   };
-
-  const cleanFields = () => {
-    setName("");
-    setEmail("");
-    setPhone("");
-    setSubject("");
-    setMessage("");
-  };
-
-  return (
-    <div className="contact">
-      <div
-        className={`header-contact bg-cover bg-center rounded-br-3xl flex justify-center items-center`}
-      >
-        <h1 className="text-white font-bold text-[50px]">Contacto</h1>
+  return <div>
+    <header className="page-hero">
+      <div className="content-width">
+        <p className="eyebrow">Planeemos tu próxima aventura</p>
+        <h1>Contacto y cotizaciones</h1>
+        <p>Cuéntanos cuándo viajas, desde dónde sales y cuántas personas vienen contigo.</p>
       </div>
-      <section className="m-5 mx-40">
-        <p className="text-[30px] text-center">
-          Si desea cotizar alguno de nuestros paquetes o tour independientes por
-          favor ponerse en contacto con nosotros, solo tiene que completar el
-          siguiente formulario que se muestra a continuación y en la brevedad
-          posible le estaremos brindando la información solicitada.
+    </header>
+    <section className="content-width section-space contact-grid">
+      <div className="contact-details">
+        <h2>Hablemos de tu viaje</h2>
+        <p>Consulta nuestros tours, paquetes con hotel y recorridos 4x4. Te ayudamos a elegir y confirmar disponibilidad.</p>
+        <p>
+          <a href="mailto:sorprendentetour@gmail.com">sorprendentetour@gmail.com</a>
+          <br />
+          <a href="tel:+524441890212">Celular: +52 444 189 0212</a>
+          <br />
+          <a href="tel:+524896880496">Oficina: +52 489 688 0496</a>
         </p>
-        <p className="text-[25px] text-center">
-          También puede comunicarse directamente con nosotros utilizando los
-          siguientes medios:
-        </p>
-        <p className="text-[18px] text-center">
-          <a href="mail:sorprendentetour@gmail.com">
-            sorprendentetour@gmail.com
-          </a>
-        </p>
-
-        <p className="text-[18px] text-center">
-          Miguel Hidalgo 203, zona centro, Xilitla 79900,México
-        </p>
-        <p className="text-[18px] text-center">
-          Celular: <a href="tel:+524441890212">+52 444 189 0212</a> o{" "}
-          <a href="tel:+524831209382">+52 483 120 9382</a>+52 483 120 9382
-        </p>
-        <p className="text-[18px] text-center">
-          Teléfono: <a href="tel:+524896880496">+52 489 688 0496 (Oficina) </a>
-        </p>
-      </section>
-      <section className="form-contact bg-center">
-        <div className="flex flex-col justify-center items-center p-5 mx-40">
-          <h1 className="text-white text-[40px] text-center font-bold">
-            Formulario de contacto
-          </h1>
-          <input
-            type="text"
-            className="rounded-xl m-2 md:w-1/2 flex flex-1"
-            placeholder="Ingresa tu nombre"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <input
-            type="text"
-            className="rounded-xl m-2 md:w-1/2 flex flex-1"
-            placeholder="Ingresa tu correo electronico"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <input
-            type="text"
-            className="rounded-xl m-2 md:w-1/2 flex flex-1"
-            placeholder="Telefono"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            maxLength={10}
-          />
-          <select
-            name="type"
-            id="type"
-            className="rounded-xl m-2 md:w-1/2 flex flex-1"
-            onChange={(e) => setPhoneType(e.target.value)}
-            value={phoneType}
-          >
-            <option value="LOCAL">local</option>
-            <option value="CELULAR">celular</option>
+        <p>Miguel Hidalgo 203, Zona Centro, Xilitla, San Luis Potosí, C. P. 79900, México.</p>
+        <p><a href="https://www.google.com/maps/search/?api=1&query=Miguel+Hidalgo+203+Xilitla+San+Luis+Potosi" target="_blank" rel="noopener noreferrer">Ver ubicación en el mapa ↗</a></p>
+        <WhatsAppLink placement="contacto">Escribir por WhatsApp</WhatsAppLink>
+      </div>
+      <form className="contact-form" onSubmit={submit} aria-busy={sending}>
+        <h2>Envíanos un mensaje</h2>
+        <label>
+          Nombre
+          <input name="name" autoComplete="name" required maxLength={100} value={fields.name} onChange={change} />
+        </label>
+        <label>
+          Correo electrónico
+          <input name="email" type="email" autoComplete="email" required maxLength={150} value={fields.email} onChange={change} />
+        </label>
+        <label>
+          Teléfono de 10 dígitos
+          <input name="phone" type="tel" inputMode="tel" autoComplete="tel-national" pattern="[0-9]{10}" required maxLength={10} value={fields.phone} onChange={change} />
+        </label>
+        <label>
+          Tipo de teléfono
+          <select name="phoneType" value={fields.phoneType} onChange={change}>
+            <option value="CELULAR">Celular</option>
+            <option value="LOCAL">Local</option>
           </select>
-          <input
-            type="text"
-            className="rounded-xl m-2 md:w-1/2 flex flex-1"
-            placeholder="Asunto"
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-          />
-          <textarea
-            name="message"
-            id="message"
-            cols="20"
-            rows="10"
-            placeholder="Escribenos"
-            className="rounded-xl m-2 md:w-1/2 flex flex-1"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-          ></textarea>
-          <button
-            className="bg-[color:var(--green-color)] p-3 text-white font-bold rounded-md animate-pulse w-60"
-            onClick={onFormSubmit}
-          >
-            Enviar
-          </button>
-        </div>
-      </section>
-    </div>
-  );
-};
-
-export default Contact;
+        </label>
+        <label>
+          Asunto
+          <input name="subject" required maxLength={150} value={fields.subject} onChange={change} />
+        </label>
+        <label>
+          Mensaje
+          <textarea name="message" required rows={6} maxLength={3000} placeholder="Recorrido, fecha, adultos, niños y ciudad de salida" value={fields.message} onChange={change} />
+        </label>
+        <button className="button button-primary" type="submit" disabled={sending}>{sending ? "Enviando…" : "Enviar mensaje"}</button>
+        <p role="status" aria-live="polite">{status}</p>
+      </form>
+    </section>
+  </div>;
+}

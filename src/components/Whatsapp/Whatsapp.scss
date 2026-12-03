@@ -1,21 +1,5 @@
-.float {
-  position: fixed;
-  width: 80px;
-  height: 80px;
-  bottom: 25px;
-  right: 10px;
-  background-color: #25d366;
-  color: #fff;
-  border-radius: 40px;
-  box-shadow: 2px 2px 3px #999;
-  z-index: 100;
-  justify-content: center;
-  align-items: center;
-  display: flex;
-}
-.float:hover {
-  text-decoration: none;
-  color: #25d366;
-  background-color: #fff;
-}
+.whatsapp-float { position: fixed; width: 56px; height: 56px; bottom: max(18px, env(safe-area-inset-bottom)); right: max(18px, env(safe-area-inset-right)); background: #087c42; color: white; border: 2px solid white; border-radius: 50%; box-shadow: 0 4px 16px #0003; z-index: 100; display: flex; align-items: center; justify-content: center; }
+.whatsapp-float svg { font-size: 30px; }
+.whatsapp-float:hover { background: #075448; }
 
+@media (max-width: 767px) { .whatsapp-float { display: none; } }

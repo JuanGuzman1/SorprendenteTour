@@ -1,12 +1,15 @@
+import { configureAnalytics } from "./utils/analytics";
 import React from "react";
 import ReactDOM from "react-dom";
 import "./index.css";
 import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 import { BrowserRouter } from "react-router-dom";
-import "flowbite";
 
-ReactDOM.render(
+
+configureAnalytics();
+
+(document.getElementById("root").hasChildNodes() ? ReactDOM.hydrate : ReactDOM.render)(
   <React.StrictMode>
     <BrowserRouter>
       <App />

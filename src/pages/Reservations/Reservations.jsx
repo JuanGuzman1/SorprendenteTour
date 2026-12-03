@@ -29,32 +29,32 @@ function Reservations() {
       return;
     }
     if (user.attributes.email === "info@sorprendentetour.com") {
-      fetchOrders();
+      fetchOrders().catch(() => setOrders([]));
     } else {
-      fetchUserOrders();
+      fetchUserOrders().catch(() => setOrders([]));
     }
   }, [fetchUserOrders, user, fetchOrders]);
 
   return (
-    <div>
+    <div className="legacy-page">
       <div
         className={`header bg-cover bg-center rounded-br-3xl flex justify-center items-center`}
       >
         <h1 className="text-white font-bold text-[50px]">Mis reservaciones</h1>
       </div>
-      <div className="justify-center items-center flex mt-10">
-        <table class="border-separate border border-slate-500 self-center">
+      <div className="content-width overflow-x-auto mt-10 mb-10">
+        <table className="border-separate border border-slate-500 self-center">
           <thead>
             <tr>
-              <th class="border border-slate-600">Fecha de compra</th>
-              <th class="border border-slate-600">Detalles</th>
-              <th class="border border-slate-600">Total</th>
-              <th class="border border-slate-600">Status</th>
+              <th className="border border-slate-600">Fecha de compra</th>
+              <th className="border border-slate-600">Detalles</th>
+              <th className="border border-slate-600">Total</th>
+              <th className="border border-slate-600">Status</th>
               {user?.attributes?.email === "info@sorprendentetour.com" && (
                 <>
-                  <th class="border border-slate-600">Nombre</th>
-                  <th class="border border-slate-600">Correo</th>
-                  <th class="border border-slate-600">Telefono</th>
+                  <th className="border border-slate-600">Nombre</th>
+                  <th className="border border-slate-600">Correo</th>
+                  <th className="border border-slate-600">Telefono</th>
                 </>
               )}
             </tr>
@@ -65,10 +65,10 @@ function Reservations() {
                 const cart = JSON.parse(order.cart);
                 return (
                   <tr>
-                    <td class="border border-slate-700 px-3">
+                    <td className="border border-slate-700 px-3">
                       {order.createdAt}
                     </td>
-                    <td class="border border-slate-700 px-3">
+                    <td className="border border-slate-700 px-3">
                       {cart.map((c) => (
                         <div className="my-3">
                           <p>{c.name}</p>
@@ -78,20 +78,20 @@ function Reservations() {
                         </div>
                       ))}
                     </td>
-                    <td class="border border-slate-700 px-3">{order.total}</td>
-                    <td class="border border-slate-700 px-3 text-primary font-bold">
+                    <td className="border border-slate-700 px-3">{order.total}</td>
+                    <td className="border border-slate-700 px-3 text-primary font-bold">
                       {order.status === "APPROVED" && "Aprobado"}
                     </td>
                     {user?.attributes?.email ===
                       "info@sorprendentetour.com" && (
                       <>
-                        <td class="border border-slate-700 px-3">
+                        <td className="border border-slate-700 px-3">
                           {order.User.name}
                         </td>
-                        <td class="border border-slate-700 px-3">
+                        <td className="border border-slate-700 px-3">
                           {order.User.email}
                         </td>
-                        <td class="border border-slate-700 px-3">
+                        <td className="border border-slate-700 px-3">
                           {order.User.phone}
                         </td>
                       </>

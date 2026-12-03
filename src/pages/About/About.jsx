@@ -3,7 +3,7 @@ import "./About.scss";
 
 const About = () => {
   return (
-    <div>
+    <div className="legacy-page">
       <div
         className={`header bg-cover bg-center rounded-br-3xl flex justify-center items-center`}
       >
@@ -30,7 +30,7 @@ const About = () => {
           correo electrónico o contacto directamente vía telefónica.
         </p>
         <img
-          src="assets/images/about/guias.jpeg"
+          src="/assets/images/about/guias.jpeg"
           alt=""
           className="h-1/2 w-1/2 rounded-2xl animate-pulse self-center"
         />
@@ -38,7 +38,7 @@ const About = () => {
       {/* mision */}
       <div className="flex md:flex-row flex-col m-7">
         <img
-          src="assets/images/about/guias2.jpeg"
+          src="/assets/images/about/guias2.jpeg"
           alt=""
           className="h-1/2 w-1/2 rounded-2xl animate-pulse self-center"
         />
@@ -73,7 +73,7 @@ const About = () => {
           </p>
         </div>
         <img
-          src="assets/images/about/guias3.jpeg"
+          src="/assets/images/about/guias3.jpeg"
           alt=""
           className="h-1/4 w-1/2 rounded-2xl animate-pulse self-center"
         />
@@ -81,7 +81,7 @@ const About = () => {
       {/* nuestros valores */}
       <div className="flex md:flex-row flex-col m-7">
         <img
-          src="assets/images/about/guias4.jpeg"
+          src="/assets/images/about/guias4.jpeg"
           alt=""
           className="inline-block h-2/3 w-1/2 rounded-2xl animate-pulse self-center"
         />
@@ -117,7 +117,7 @@ const About = () => {
           </p>
         </div>
         <img
-          src="assets/images/about/guias5.jpeg"
+          src="/assets/images/about/guias5.jpeg"
           alt=""
           className="h-1/2 w-1/2 rounded-2xl animate-pulse self-center"
         />

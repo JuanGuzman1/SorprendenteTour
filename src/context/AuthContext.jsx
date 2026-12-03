@@ -42,15 +42,15 @@ function AuthContextProvider({ children }) {
 
       await API.graphql(graphqlOperation(createUser, { input: newUser }));
     };
-    fecthUser();
+    fecthUser().catch(() => {});
   }, [sub, user]);
 
   useEffect(() => {
-    Auth.currentAuthenticatedUser({ bypassCache: true }).then(setUser);
+    Auth.currentAuthenticatedUser({ bypassCache: true }).then(setUser).catch(() => setUser(null));
   }, []);
 
   useEffect(() => {
-    Hub.listen("auth", ({ payload }) => {
+    return Hub.listen("auth", ({ payload }) => {
       const { event } = payload;
       if (event === "signIn") {
         const user = payload.data;

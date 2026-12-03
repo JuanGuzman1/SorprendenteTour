@@ -1,59 +1,44 @@
+import { WhatsAppLink } from "../booking/BookingIntro";
 import React from "react";
 import { Link } from "react-router-dom";
-
-const Footer = () => {
-  return (
-    <footer class="bg-white rounded-lg shadow md:px-6 md:py-2 dark:bg-gray-800">
-      <div class="flex flex-col md:flex-row md:justify-between items-center justify-center">
-        <a
-          href="https://sorprendentetour.com"
-          target="_blank"
-          class="flex items-center mb-2 sm:mb-0"
-          rel="noreferrer"
-        >
-          <img
-            src="assets/logo.png"
-            class="ml-4 h-20"
-            alt="Sorprendente Tour"
-          />
-        </a>
-        <ul class="flex flex-wrap items-center mb-6 sm:mb-0">
-          <li>
-            <Link
-              to="/nosotros"
-              class="mr-4 text-sm text-gray-500 hover:underline md:mr-6 dark:text-gray-400"
-            >
-              About
-            </Link>
-          </li>
-          <li>
-            <Link
-              to="/terminos-y-condiciones"
-              class="mr-4 text-sm text-gray-500 hover:underline md:mr-6 dark:text-gray-400"
-            >
-              Términos y condiciones
-            </Link>
-          </li>
-          <li>
-            <Link
-              to="/contacto"
-              class="text-sm text-gray-500 hover:underline dark:text-gray-400"
-            >
-              Contacto
-            </Link>
-          </li>
-        </ul>
+export default function Footer() {
+  return <footer className="site-footer">
+    <div className="content-width footer-grid">
+      <div>
+        <Link to="/"><img src="/assets/logo.png" width="160" height="76" alt="Sorprendente Tour, inicio" /></Link>
+        <p>Explora la Huasteca Potosina con guías locales.</p>
       </div>
-      <hr class="my-6 border-gray-200 sm:mx-auto dark:border-gray-700 lg:my-8" />
-      <span class="block text-sm text-gray-500 text-center dark:text-gray-400">
-        © 2022{" "}
-        <a href="https://flowbite.com" target="_blank" class="hover:underline" rel="noreferrer">
-          Sorprendente Tour
-        </a>
-        . All Rights Reserved.
-      </span>
-    </footer>
-  );
-};
-
-export default Footer;
+      <nav aria-label="Explorar">
+        <h2>Planea tu viaje</h2>
+        <Link to="/tours">Tours por destino</Link>
+        <Link to="/paquetes">Paquetes con hotel</Link>
+        <Link to="/tours4x4">Xilitla 4x4</Link>
+        <Link to="/guias">Guías de viaje</Link>
+        <Link to="/galeria">Galería</Link>
+      </nav>
+      <nav aria-label="Información">
+        <h2>Conócenos</h2>
+        <Link to="/nosotros">Nuestro equipo</Link>
+        <Link to="/contacto">Contacto</Link>
+        <Link to="/terminos-y-condiciones">Términos y condiciones</Link>
+      </nav>
+      <div>
+        <h2>Contacto directo</h2>
+        <WhatsAppLink className="footer-whatsapp" placement="pie-de-pagina">Consultar por WhatsApp →</WhatsAppLink>
+        <a href="tel:+524441890212">+52 444 189 0212</a>
+        <a href="tel:+524896880496">+52 489 688 0496</a>
+        <a href="mailto:sorprendentetour@gmail.com">sorprendentetour@gmail.com</a>
+        <p>
+          Miguel Hidalgo 203, Zona Centro,
+          <br />
+          Xilitla, San Luis Potosí, C. P. 79900
+        </p>
+      </div>
+    </div>
+    <p className="footer-copy">
+      ©
+      {" "}{new Date().getFullYear()}{" "}{' '}{" "}
+      Sorprendente Tour. Todos los derechos reservados.
+    </p>
+  </footer>;
+}

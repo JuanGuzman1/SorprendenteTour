@@ -1,0 +1,20 @@
+{
+  "paypal": {
+    "clientId": "",
+    "secret": "",
+    "baseUrl": "https://api-m.sandbox.paypal.com"
+  },
+  "email": {
+    "sender": "",
+    "company": "sorprendentetour@gmail.com"
+  },
+  "whatsapp": {
+    "enabled": false,
+    "recipient": "524441890212",
+    "phoneNumberId": "",
+    "accessToken": "",
+    "apiVersion": "",
+    "templateName": "pedido_recibido",
+    "language": "es_MX"
+  }
+}

@@ -1,38 +1,13 @@
 import React from "react";
+import { useLocation } from "react-router-dom";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
+import { getExperience } from "../../data/catalog";
+import { trackWhatsApp, whatsappUrl } from "../../utils/analytics";
 import "./Whatsapp.scss";
-
-const Whatsapp = () => {
-  function gtag_report_conversion(url) {
-    let callback = function () {
-      if (typeof url != "undefined") {
-        return url;
-      }
-    };
-    window.gtag("event", "conversion", {
-      send_to: "AW-834809898/3dnhCNClhqgYEKrgiI4D",
-      event_callback: callback,
-    });
-    return false;
-  }
-
-  return (
-    <div>
-      <a
-        onClick={() =>{
-          return gtag_report_conversion(
-            "https://api.whatsapp.com/send?phone=+5214441890212&text=Hola%21%20Quisiera%20m%C3%A1s%20informaci%C3%B3n%20sobre%20tours%20."
-          )}
-        }
-        href="https://api.whatsapp.com/send?phone=+5214441890212&text=Hola%21%20Quisiera%20m%C3%A1s%20informaci%C3%B3n%20sobre%20tours%20."
-        className="float"
-        target="_blank"
-         rel="noreferrer"
-      >
-        <WhatsAppIcon style={{ fontSize: 45 }} />
-      </a>
-    </div>
-  );
-};
-
-export default Whatsapp;
+export default function Whatsapp() {
+  const {
+    pathname
+  } = useLocation();
+  const experience = getExperience(pathname);
+  return <a href={whatsappUrl(experience)} className="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label={experience ? "Consultar por WhatsApp: " + experience.name : "Consultar por WhatsApp"} onClick={() => trackWhatsApp(experience?.slug, "flotante")}><WhatsAppIcon aria-hidden="true" /></a>;
+}

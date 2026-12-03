@@ -1,123 +1,77 @@
-import React, { useEffect, useState } from "react";
-import { NumbersOption, formatCurrency } from "../../utils/hooks";
-import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
-import { useNavigate } from "react-router-dom";
-import { useCartContext } from "../../context/CartContext";
-
-function PriceCard({ tour, bundle }) {
-  const [options, setOptions] = useState([]);
-  const [pricePerPerson, setPricePerPerson] = useState();
-  const [price, setPrice] = useState();
-  const [breakfast, setBreakfast] = useState(bundle ? "si" : "no");
+import React, { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { NumbersOption } from "../../utils/hooks";
+import { useCartContext, newCartItemId } from "../../context/CartContext";
+import { WhatsAppLink } from "../booking/BookingIntro";
+export default function PriceCard({
+  tour,
+  bundle,
+  isBundle = false
+}) {
+  const [meals, setMeals] = useState("no");
   const [numPeople, setNumPeople] = useState(2);
   const navigate = useNavigate();
-  const { cart, setCart } = useCartContext();
-
-  const addToShopCar = () => {
-    let newData = cart;
-    let data = {
-      name: tour ? tour.name : bundle.name,
-      price,
-      breakfast,
-      numPeople,
-    };
-    newData.push(data);
-    setCart(newData);
+  const { pathname } = useLocation();
+  const {
+    setCart
+  } = useCartContext();
+  const item = tour || bundle;
+  const basePrice = Number(tour ? tour.price : bundle?.["p" + Math.min(numPeople, 5) + "price"]);
+  const available = Boolean(item) && Number.isFinite(basePrice) && basePrice > 0;
+  const total = available ? (basePrice + (tour && meals === "si" ? 200 : 0)) * numPeople : 0;
+  const money = value => new Intl.NumberFormat("es-MX", {
+    style: "currency",
+    currency: "MXN"
+  }).format(value);
+  const add = () => {
+    if (!available) return;
+    setCart(previous => [...previous, {
+      cartItemId: newCartItemId(),
+      productId: item.id,
+      kind: tour ? "TOUR" : "BUNDLE",
+      departure: item.departure || (pathname.includes("/ciudad-valles") ? "ciudad-valles" : "xilitla"),
+      quantity: numPeople,
+      meal: Boolean(bundle) || meals === "si",
+      name: item.name,
+      price: total,
+      breakfast: bundle ? "si" : meals,
+      numPeople
+    }]);
     navigate("/checkout");
   };
-
-  useEffect(() => {
-    if (tour) {
-      setPricePerPerson(tour.price);
-    }
-    if (bundle) {
-      switch (numPeople) {
-        case 2:
-          setPricePerPerson(bundle.p2price);
-          break;
-        case 3:
-          setPricePerPerson(bundle.p3price);
-          break;
-        case 4:
-          setPricePerPerson(bundle.p4price);
-          break;
-        case 5:
-          setPricePerPerson(bundle.p5price);
-          break;
-        default:
-          setPricePerPerson(bundle.p5price);
-          break;
-      }
-    }
-  }, [tour, bundle, numPeople]);
-
-  useEffect(() => {
-    const opts = NumbersOption();
-    setOptions(opts);
-  }, []);
-
-  useEffect(() => {
-    if (breakfast === "si") {
-      setPrice(pricePerPerson * numPeople + 200 * numPeople);
-    } else if (breakfast === "no") {
-      setPrice(pricePerPerson * numPeople);
-    }
-  }, [breakfast, numPeople, pricePerPerson]);
-
-  return (
-    <div className="w-3/4 self-center md:self-start">
-      <div className="shadow-lg rounded-md p-5 md:mt-28 bg-[color:#79aece]">
-        <div>
-          <h1 className="text-3xl font-semibold text-[color:var(--blue-color)]">
-            Reservar {bundle ? "Paquete" : "Tour"}
-          </h1>
-          <h1 className="text-6xl leading-relaxed text-white font-medium">
-            ${formatCurrency(price)}
-          </h1>
-          <p className="mt-3">No. personas</p>
-          <select
-            value={numPeople}
-            onChange={(e) => setNumPeople(parseInt(e.target.value))}
-            className="rounded-md"
-          >
-            {options.map(
-              (number) =>
-                number > 1 && (
-                  <option key={number} value={number}>
-                    {number}
-                  </option>
-                )
-            )}
+  return <aside className="price-card" aria-label="Cotizador del recorrido">
+    <div className="price-card-inner">
+      <h2>
+        Calcula tu
+        {" "}{isBundle || bundle ? "paquete" : "recorrido"}
+      </h2>
+      {available ? <>
+        <p className="price-total" aria-live="polite">{money(total)}</p>
+        <p>
+          Total en MXN para
+          {" "}{numPeople}{" "}{' '}{" "}
+          personas
+        </p>
+        <p>
+          Tarifa base:
+          {" "}{money(basePrice)}{" "}{' '}{" "}
+          por persona
+        </p>
+        <label htmlFor="booking-people">Número de personas</label>
+        <select id="booking-people" value={numPeople} onChange={event => setNumPeople(Number(event.target.value))}>{NumbersOption().filter(number => number >= 2).map(number => <option key={number} value={number}>{number}</option>)}</select>
+        {tour && <>
+          <label htmlFor="booking-meals">Agregar comida (+$200 MXN por persona)</label>
+          <select id="booking-meals" value={meals} onChange={event => setMeals(event.target.value)}>
+            <option value="no">Sin agregar comida</option>
+            <option value="si">Con comida</option>
           </select>
-          {tour && (
-            <>
-              <p className="mt-3">
-                Con {bundle ? "desayuno y comida" : "comida"}{" "}
-                <span className="text-white">(+200 p/p)</span>
-              </p>
-              <select
-                onChange={(e) => setBreakfast(e.target.value)}
-                className="rounded-md"
-                value={breakfast}
-              >
-                <option value={"si"}>si</option>
-                <option value={"no"}>no</option>
-              </select>{" "}
-            </>
-          )}
-        </div>
-        <div className="flex items-center justify-center mt-5">
-          <button
-            onClick={addToShopCar}
-            className="bg-primary p-3 rounded-xl text-white font-semibold"
-          >
-            <AddShoppingCartIcon className="mr-2" />
-            Agregar al carrito
-          </button>
-        </div>
-      </div>
+        </>}
+        <p className="mt-4">Confirma fecha, disponibilidad e inclusiones con el equipo antes de pagar.</p>
+        <button type="button" onClick={add} className="button button-primary">Agregar al carrito</button>
+      </> : <>
+        <p className="mt-4">Consulta la tarifa y disponibilidad para tu fecha con nuestro equipo.</p>
+        <WhatsAppLink placement="cotizador" />
+      </>}
     </div>
-  );
+  </aside>;
 }
-
-export default PriceCard;
