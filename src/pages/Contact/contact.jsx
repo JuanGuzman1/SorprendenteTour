@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { createContactForm } from "../../graphql/mutations";
-import { API, graphqlOperation } from "aws-amplify";
+import { API, graphqlOperation } from "../../utils/apiClient";
 import toast from "react-hot-toast";
 import { WhatsAppLink } from "../../components/booking/BookingIntro";
+import { isPreview } from "../../utils/previewMode";
 export default function Contact() {
   const initial = {
     name: "",
@@ -33,8 +34,8 @@ export default function Contact() {
         input: Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value.trim()]))
       }));
       if (!response.data?.createContactForm || response.errors?.length) throw new Error("No se pudo enviar");
-      toast.success("Mensaje enviado. Nos pondremos en contacto contigo.");
-      setStatus("Mensaje enviado. Gracias por escribirnos.");
+      toast.success(isPreview ? "Formulario de prueba completado, sin envío." : "Mensaje enviado. Nos pondremos en contacto contigo.");
+      setStatus(isPreview ? "Formulario probado. No se envió ningún mensaje." : "Mensaje enviado. Gracias por escribirnos.");
       setFields(initial);
     } catch {
       setStatus("No pudimos enviar tu mensaje. Intenta de nuevo o contáctanos por WhatsApp.");

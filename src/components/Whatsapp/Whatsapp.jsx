@@ -9,5 +9,8 @@ export default function Whatsapp() {
     pathname
   } = useLocation();
   const experience = getExperience(pathname);
-  return <a href={whatsappUrl(experience)} className="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label={experience ? "Consultar por WhatsApp: " + experience.name : "Consultar por WhatsApp"} onClick={() => trackWhatsApp(experience?.slug, "flotante")}><WhatsAppIcon aria-hidden="true" /></a>;
+  return <a href={whatsappUrl(experience)} className="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label={experience ? "Consultar por WhatsApp: " + experience.name : "Consultar por WhatsApp"} onClick={() => trackWhatsApp(experience?.slug, "flotante")}>
+    <span className="whatsapp-bubble">¿tienes dudas? , <strong>Cotiza aqui</strong></span>
+    <WhatsAppIcon aria-hidden="true" />
+  </a>;
 }

@@ -21,6 +21,7 @@ export default function Footer() {
         <Link to="/nosotros">Nuestro equipo</Link>
         <Link to="/contacto">Contacto</Link>
         <Link to="/terminos-y-condiciones">Términos y condiciones</Link>
+        <Link to="/admin/cotizaciones">Acceso administrativo</Link>
       </nav>
       <div>
         <h2>Contacto directo</h2>

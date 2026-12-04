@@ -24,7 +24,7 @@ La vista de producción queda en http://127.0.0.1:4173. En PowerShell, usa `npm.
 - Portada con fotografía del proyecto en WebP y variantes de 800/1600 px. Video de YouTube bajo interacción, sin reproducción automática. PayPal se carga en el carrito; ArtiBot deja de cargarse globalmente.
 - Catálogos con destino, nombre comercial, ciudad de salida, duración y forma de cotizar. Se conservan las URLs existentes.
 - Consulta de disponibilidad junto al encabezado de cada ficha; mensajes de WhatsApp con recorrido, ciudad, fecha y viajeros. Se conserva el teléfono principal del proyecto: +52 444 189 0212.
-- Menú controlado con React, cierre al navegar o pulsar Escape, etiquetas accesibles y acceso directo al contenido. En móvil se priorizan los botones dentro de la página y en el pie; el flotante queda para escritorio.
+- Menú controlado con React, cierre al navegar o pulsar Escape, etiquetas accesibles y acceso directo al contenido. WhatsApp flotante con botón ampliado y globo de consulta, adaptado a móvil y escritorio.
 - Diseños fluidos para tarjetas, fichas, galerías, tablas de paquetes, cotizadores, contacto y carrito.
 - Cotizadores con totales identificados en MXN y por persona o vehículo, actualización inmutable del carrito y recuperación cuando no hay tarifa. Los paquetes no duplican el cargo por alimentos que sus inclusiones ya contemplan. La cotización cancela la actualización de respuestas antiguas al cambiar de opción.
 - Formulario de contacto con etiquetas, validación nativa, bloqueo de envíos duplicados y mensajes de éxito/error.
@@ -33,6 +33,18 @@ La vista de producción queda en http://127.0.0.1:4173. En PowerShell, usa `npm.
 - Se retiraron los testimonios sin fuente enlazada. A petición del negocio se recuperaron los contadores de Facebook (30,000+), Instagram (14,000+) y TikTok (3,000+) con las cifras anteriores del proyecto; no son datos en vivo y se editan en src/data/socialStats.js. Las tarifas estáticas antiguas de las fichas remiten a cotización; las tarifas dinámicas siguen viniendo de la API.
 
 ## Hosting y estados HTTP
+
+### Vista previa independiente en Cloudflare Workers
+
+URL de revisión: https://sorprendente-tour-revision-20261204.dev-sa.workers.dev
+
+`npm run build:preview` genera `build-preview` con `REACT_APP_PREVIEW=true`; no sustituye el directorio `build` de producción. `npm run deploy:preview` compila esa versión y publica exclusivamente el Worker definido en `wrangler.preview.jsonc`, sin rutas de dominio personalizadas ni cambios en AWS. Requiere una sesión de Wrangler autorizada en Cloudflare.
+
+La vista previa muestra un aviso de demostración y usa tarifas ilustrativas. El cotizador, carrito, pedido y formulario funcionan con datos en la pestaña del navegador, sin llamadas a la API de AWS, PayPal, SES o WhatsApp Business. El paso final permite confirmar un pedido de prueba sin cobro. Los correos y avisos de compra no se envían. Se omiten Analytics/Ads y los mapas de código; `robots.txt`, metadatos y `X-Robots-Tag` desaconsejan la indexación. Una política CSP limita las conexiones del navegador al mismo origen.
+
+Para actualizar la URL de revisión, repetir `npm run deploy:preview`. El frontend de producción se sigue compilando con `npm run build`, sin activar `REACT_APP_PREVIEW`.
+
+### Hosting de producción
 
 Publica **todo el directorio `build`**, incluyendo los directorios de rutas, `sitemap.xml`, `robots.txt`, `client.html` y `404.html`.
 
@@ -80,7 +92,25 @@ Las mediciones locales de rendimiento no equivalen al percentil 75 de usuarios r
 
 Medición de laboratorio del 1 de diciembre de 2026: portada en Chrome headless a 390 × 844 px, localhost, sin limitación de CPU/red y con terceros bloqueados: LCP 592 ms y CLS 0. Es una muestra local sin comparación previa; no representa rendimiento de usuarios reales ni mide INP.
 
-## Compra como invitado y notificaciones
+## Cotizaciones PDF y administración
+
+Cada cotizador de tours, paquetes y vehículos permite generar un PDF siguiendo la estructura del formato de cotización proporcionado: folio, emisión, vigencia, cliente y viaje, servicios, total, anticipo, inclusiones y condiciones. Reutiliza recorrido, ciudad, personas/unidades, vehículo, alimentos y tarifa seleccionados. Solicita nombre, correo, celular, fechas, punto de salida y edades de menores; los paquetes permiten indicar hospedaje y habitaciones. Los datos operativos sin confirmar no se inventan.
+
+La vigencia es de cinco días exactos desde la emisión en servidor. Reenviar o descargar conserva el folio, los importes, el PDF y la fecha originales. La cotización pública no acepta descuentos ni servicios con precio libre y su PDF no muestra descuento. Se recalculan las tarifas con las mismas tablas del checkout. Una cotización no confirma disponibilidad, reserva ni pago.
+
+El módulo `/admin/cotizaciones` incluye acceso del personal, cotizaciones con varios tours, fechas por recorrido, tarifas automáticas, servicios adicionales, descuento por porcentaje o monto, anticipo, condiciones e historial paginado con descarga y reintento de correo. No utiliza el campo histórico `User.role` como autorización: el backend verifica firma, emisor, app client, vencimiento y grupo `QuotationAdmins` de un ID token de Cognito usando `aws-jwt-verify`. No existe registro público de administradores. El token se transmite por HTTPS en los argumentos administrativos, nunca en enlaces ni dentro del PDF o registro de la cotización; no habilitar logs que capturen argumentos completos.
+
+Los registros se guardan en `QuotesTable`, privada, cifrada y retenida en el stack CapturePayment, sin CRUD público de AppSync. Los enlaces de acceso no llevan datos personales. Las operaciones públicas de reintento requieren el token aleatorio de esa solicitud, que el servidor almacena como hash. Los límites por destinatario controlan nuevas solicitudes públicas. Los contadores de frecuencia expiran; los documentos no se eliminan cuando vence su tarifa.
+
+El mismo PDF almacenado se descarga y se adjunta a dos correos independientes mediante SES `SendRawEmail`: cliente y empresa configurada. Cada canal conserva su estado y evita repetir entregas registradas como enviadas. Si falla un correo, el documento permanece disponible y se puede reintentar. Un fallo entre aceptación por SES y guardado del estado puede producir un aviso duplicado; el folio permanece igual. Los errores de reintento se registran por folio y canal, sin datos del cliente.
+
+Antes de activar en AWS: sincronizar los módulos con `npm run sync:quotes`; revisar `QuoteUserPoolId` y `QuoteClientId` en el template de CapturePayment para el entorno; desplegar esquema y función actualizados; completar la configuración SES del secreto de checkout con remitente verificado y acceso de producción cuando corresponda. El stack crea el grupo `QuotationAdmins`; asignar únicamente a los usuarios del personal desde Cognito. No se crearon usuarios ni se cambiaron permisos de producción durante esta implementación.
+
+`npm run test:quotes` comprueba precios, vigencia, descuentos, permisos, identidad Cognito, PDF adjunto y reintentos. La plantilla PDF y validación se comparten entre la demostración y el backend mediante `scripts/sync-quote-shared.cjs`; el prebuild las sincroniza. La vista previa de Cloudflare permite probar descargas e historial de demostración en la pestaña, sin correos ni datos reales.
+
+Referencias: [verificación de Cognito](https://github.com/awslabs/aws-jwt-verify), [adjuntos en SES](https://docs.aws.amazon.com/ses/latest/dg/attachments.html).
+
+## Pedidos y notificaciones
 
 El cliente compra con correo y celular; el nombre es opcional. La navegación ya no ofrece cuenta, registro ni reservaciones con sesión. Los recursos históricos de Cognito se conservan y dejan de participar en la tienda.
 

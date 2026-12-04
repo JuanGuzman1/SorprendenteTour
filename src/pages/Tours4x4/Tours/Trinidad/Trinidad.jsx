@@ -4,7 +4,7 @@ import "./Trinidad.scss";
 import LocalPhoneRoundedIcon from "@mui/icons-material/LocalPhoneRounded";
 import EmailRoundedIcon from "@mui/icons-material/EmailRounded";
 import { tours4X4IDs } from "../../../../data/toursIDs";
-import { API, graphqlOperation } from "aws-amplify";
+import { API, graphqlOperation } from "../../../../utils/apiClient";
 import { getTour4x4 } from "../../../../graphql/queries";
 import PriceCard4x4 from "../../../../components/PriceCard4x4/PriceCard4x4";
 

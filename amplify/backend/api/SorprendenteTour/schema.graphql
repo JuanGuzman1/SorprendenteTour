@@ -66,6 +66,10 @@ type User @model @auth(rules: [{ allow: private, provider: iam }]) {
 }
 
 type Mutation {
+  createGuestQuote(input: GuestQuoteInput!): Quotation! @function(name: "CapturePayment-${env}")
+  createAdminQuote(input: AdminQuoteInput!, adminToken: String!): Quotation! @function(name: "CapturePayment-${env}")
+  retryQuoteEmail(input: QuoteAccessInput!): Quotation! @function(name: "CapturePayment-${env}")
+  retryAdminQuoteEmail(id: ID!, adminToken: String!): Quotation! @function(name: "CapturePayment-${env}")
   prepareGuestOrder(input: GuestCheckoutInput!): GuestPaymentIntent!
     @function(name: "CapturePayment-${env}")
   completeGuestOrder(input: GuestOrderAccessInput!): GuestReceipt!
@@ -73,6 +77,8 @@ type Mutation {
 }
 
 type Query {
+  listAdminQuotes(adminToken: String!, nextToken: String): QuotationPage! @function(name: "CapturePayment-${env}")
+  getAdminQuote(id: ID!, adminToken: String!): Quotation! @function(name: "CapturePayment-${env}")
   guestOrderStatus(input: GuestOrderAccessInput!): GuestReceipt!
     @function(name: "CapturePayment-${env}")
 }
@@ -84,3 +90,11 @@ input GuestCheckoutInput { contact: GuestContactInput!, items: [GuestCartItemInp
 input GuestOrderAccessInput { orderId: ID!, checkoutToken: String! }
 type GuestPaymentIntent { orderId: ID!, paymentId: String!, checkoutToken: String!, paypalClientId: String!, totalCents: Int!, currency: String!, cartJson: String!, email: String!, phone: String!, priceChanged: Boolean! }
 type GuestReceipt { id: ID!, status: String!, totalCents: Int!, currency: String!, email: String!, phone: String!, cartJson: String!, paymentId: String!, createdAt: String!, paidAt: String, notificationStatus: String! }
+
+input GuestQuoteInput { contact: GuestContactInput!, items: [GuestCartItemInput!]!, detailsJson: String!, idempotencyToken: String! }
+input AdminQuoteInput { contact: GuestContactInput!, items: [GuestCartItemInput!]!, detailsJson: String!, idempotencyToken: String!, discount: QuoteDiscountInput, extras: [QuoteExtraInput!] }
+input QuoteDiscountInput { type: String!, value: Int!, reason: String }
+input QuoteExtraInput { name: String!, quantity: Int!, unit: String, unitAmountCents: Int! }
+input QuoteAccessInput { id: ID!, accessToken: String! }
+type Quotation { id: ID!, documentJson: String!, createdAt: String!, expiresAt: String!, emailStatus: String!, pdfBase64: String }
+type QuotationPage { items: [Quotation!]!, nextToken: String }

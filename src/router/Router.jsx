@@ -31,6 +31,7 @@ import ToursGallery from "../pages/Gallery/Tours/ToursGallery";
 import XilitlaHotels from "../pages/Gallery/Hotels/Xilitla/XilitlaHotels";
 import CiudadVallesHotels from "../pages/Gallery/Hotels/CiudadValles/CiudadVallesHotels";
 import Shop from "../pages/Shop/Shop";
+import QuoteAdmin from "../quotes/QuoteAdmin";
 
 function Router() {
   const { pathname } = useLocation();
@@ -39,6 +40,8 @@ function Router() {
   if (![...publicPaths, ...privatePaths].includes(normalized)) return <NotFound />;
   return (
     <Routes>
+      <Route path="/admin" element={<Navigate to="/admin/cotizaciones" replace />} />
+      <Route path="/admin/cotizaciones" element={<QuoteAdmin />} />
       <Route path="/guias" element={<Guides />} />
       <Route path="/guias/:slug" element={<Guides />} />
       <Route path="*" element={<NotFound />} />

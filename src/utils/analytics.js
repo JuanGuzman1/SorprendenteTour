@@ -1,4 +1,6 @@
+import { isPreview } from "./previewMode";
 export function trackWhatsApp(experience = "consulta-general", placement = "ficha") {
+  if (isPreview) return;
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;
   const details = {
     tour_id: experience,
@@ -16,12 +18,14 @@ export function whatsappUrl(experience) {
   return `https://wa.me/524441890212?text=${encodeURIComponent(`Hola, quiero consultar disponibilidad para ${subject} Fecha: __. Adultos: __. Niños: __. Salida desde: ${experience?.city || "__"}.`)}`;
 }
 export function configureAnalytics() {
+  if (isPreview) return;
   const id = process.env.REACT_APP_GA4_MEASUREMENT_ID;
   if (id && /^G-[A-Z0-9]+$/.test(id) && typeof window.gtag === "function") window.gtag("config", id, {
     send_page_view: false
   });
 }
 export function trackPageView(title) {
+  if (isPreview) return;
   const id = process.env.REACT_APP_GA4_MEASUREMENT_ID;
   if (id && /^G-[A-Z0-9]+$/.test(id) && typeof window.gtag === "function") window.gtag("event", "page_view", {
     send_to: id,

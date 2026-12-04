@@ -20,6 +20,16 @@
       "Type": "String",
       "Default": "grdgzegfergcbi4kcscybq54ja",
       "Description": "Existing AppSync API ID used by the Tour, Bundle and Tour4x4 tables."
+    },
+    "QuoteUserPoolId": {
+      "Type": "String",
+      "Default": "us-east-1_1CqH0n8TO",
+      "Description": "Existing Cognito pool for staff access. Review per environment."
+    },
+    "QuoteClientId": {
+      "Type": "String",
+      "Default": "1crmcmc14enmk8iefaf62lsnvr",
+      "Description": "Existing Cognito web client ID for staff JWT verification."
     }
   },
   "Conditions": {
@@ -89,7 +99,17 @@
             },
             "CATALOG_TOUR4X4_TABLE": {
               "Fn::Sub": "Tour4x4-${CatalogApiId}-${env}"
-            }
+            },
+            "QUOTES_TABLE": {
+              "Ref": "QuotesTable"
+            },
+            "QUOTE_USER_POOL_ID": {
+              "Ref": "QuoteUserPoolId"
+            },
+            "QUOTE_CLIENT_ID": {
+              "Ref": "QuoteClientId"
+            },
+            "QUOTE_ADMIN_GROUP": "QuotationAdmins"
           }
         },
         "Role": {
@@ -279,8 +299,108 @@
               "Resource": {
                 "Ref": "CheckoutSettingsSecret"
               }
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "dynamodb:GetItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem"
+              ],
+              "Resource": {
+                "Fn::GetAtt": [
+                  "QuotesTable",
+                  "Arn"
+                ]
+              }
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "dynamodb:Query"
+              ],
+              "Resource": {
+                "Fn::Sub": "${QuotesTable.Arn}/index/byCreatedAt"
+              }
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "ses:SendRawEmail"
+              ],
+              "Resource": {
+                "Fn::Sub": "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/*"
+              }
             }
           ]
+        }
+      }
+    },
+    "QuotesTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "id",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "recordType",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "createdAt",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "id",
+            "KeyType": "HASH"
+          }
+        ],
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "byCreatedAt",
+            "KeySchema": [
+              {
+                "AttributeName": "recordType",
+                "KeyType": "HASH"
+              },
+              {
+                "AttributeName": "createdAt",
+                "KeyType": "RANGE"
+              }
+            ],
+            "Projection": {
+              "ProjectionType": "ALL"
+            }
+          }
+        ],
+        "SSESpecification": {
+          "SSEEnabled": true
+        },
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true
+        },
+        "TimeToLiveSpecification": {
+          "AttributeName": "ttl",
+          "Enabled": true
+        }
+      }
+    },
+    "QuotationAdminGroup": {
+      "Type": "AWS::Cognito::UserPoolGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "GroupName": "QuotationAdmins",
+        "Description": "Staff permitted to create and view personalized quotations",
+        "UserPoolId": {
+          "Ref": "QuoteUserPoolId"
         }
       }
     }
@@ -341,6 +461,16 @@
     "CheckoutSettingsSecretArn": {
       "Value": {
         "Ref": "CheckoutSettingsSecret"
+      }
+    },
+    "QuotesTableName": {
+      "Value": {
+        "Ref": "QuotesTable"
+      }
+    },
+    "QuoteAdminGroup": {
+      "Value": {
+        "Ref": "QuotationAdminGroup"
       }
     }
   }

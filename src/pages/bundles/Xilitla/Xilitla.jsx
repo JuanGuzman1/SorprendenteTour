@@ -9,7 +9,7 @@ import Tours from "./Tours";
 
 
 import { bundlesIDs } from "../../../data/bundlesIDs";
-import { API, graphqlOperation } from "aws-amplify";
+import { API, graphqlOperation } from "../../../utils/apiClient";
 import { getBundle } from "../../../graphql/queries";
 import PriceCard from "../../../components/PriceCard/PriceCard";
 

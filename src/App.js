@@ -7,12 +7,13 @@ import CartContextProvider from "./context/CartContext";
 import Router from "./router/Router";
 import RouteMetadata from "./components/seo/RouteMetadata";
 import { Amplify } from "aws-amplify";
-import awsExports from "./aws-exports";
 import { Toaster } from "react-hot-toast";
-Amplify.configure(awsExports);
+if (process.env.REACT_APP_PREVIEW !== "true") Amplify.configure(require("./aws-exports").default);
+const PreviewBanner = process.env.REACT_APP_PREVIEW === "true" ? require("./preview/PreviewBanner").default : null;
 export default function App() {
   return <>
     <CartContextProvider>
+      {PreviewBanner && <PreviewBanner />}
       <a className="skip-link" href="#main-content">Saltar al contenido</a>
       <Navbar />
       <Toaster />

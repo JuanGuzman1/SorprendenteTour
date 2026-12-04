@@ -7,7 +7,7 @@ const { renderToString } = require("react-dom/server");
 const { StaticRouter } = require("react-router-dom/server");
 const App = require("../src/App").default;
 const { pageMeta, structuredData, publicPaths, privatePaths, legacyRedirects, siteOrigin } = require("../src/data/seo");
-const build = path.resolve(__dirname,"../build");
+const build = path.resolve(__dirname,"..",process.env.BUILD_PATH || "build");
 const indexTemplate = fs.readFileSync(path.join(build,"index.html"),"utf8");
 const template = indexTemplate.includes('<div id="root"></div>') ? indexTemplate : fs.readFileSync(path.join(build,"client.html"),"utf8");
 const escape = value => value.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");

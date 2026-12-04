@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { NumbersOption } from "../../utils/hooks";
 import { useCartContext, newCartItemId } from "../../context/CartContext";
 import { WhatsAppLink } from "../booking/BookingIntro";
+import QuoteRequest from "../../quotes/QuoteRequest";
 export default function PriceCard({
   tour,
   bundle,
@@ -68,6 +69,7 @@ export default function PriceCard({
         </>}
         <p className="mt-4">Confirma fecha, disponibilidad e inclusiones con el equipo antes de pagar.</p>
         <button type="button" onClick={add} className="button button-primary">Agregar al carrito</button>
+        <QuoteRequest key={item.id + "-" + numPeople + "-" + meals} item={{ productId: item.id, kind: tour ? "TOUR" : "BUNDLE", departure: item.departure || (pathname.includes("/ciudad-valles") ? "ciudad-valles" : "xilitla"), quantity: numPeople, meal: Boolean(bundle) || meals === "si", name: item.name }} totalCents={Math.round(total * 100)} />
       </> : <>
         <p className="mt-4">Consulta la tarifa y disponibilidad para tu fecha con nuestro equipo.</p>
         <WhatsAppLink placement="cotizador" />

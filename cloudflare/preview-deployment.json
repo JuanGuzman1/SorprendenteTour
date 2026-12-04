@@ -1,0 +1,13 @@
+{
+  "worker": "sorprendente-tour-revision-20261204",
+  "url": "https://sorprendente-tour-revision-20261204.dev-sa.workers.dev",
+  "versionId": "15e6ba0b-ba77-49e9-a671-19787b5fd72a",
+  "purpose": "Client review with demonstration data and no production services",
+  "config": "wrangler.preview.jsonc",
+  "features": [
+    "PDF quotations valid for five days",
+    "Guest quotations without discounts",
+    "Administrative quotations with personalized discounts and history",
+    "Larger responsive WhatsApp button with quotation speech bubble"
+  ]
+}

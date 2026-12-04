@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { NumbersOption, VehicleOption } from "../../utils/hooks";
 import { useCartContext, newCartItemId } from "../../context/CartContext";
 import { WhatsAppLink } from "../booking/BookingIntro";
+import QuoteRequest from "../../quotes/QuoteRequest";
 export default function PriceCard4x4({
   tour
 }) {
@@ -54,6 +55,7 @@ export default function PriceCard4x4({
         </p>
         <p>Confirma plazas, fecha y disponibilidad antes de pagar.</p>
         <button type="button" className="button button-primary" onClick={add}>Agregar al carrito</button>
+        <QuoteRequest key={tour.id + "-" + unit + "-" + numUnits} item={{ productId: tour.id, kind: "TOUR4X4", departure: "xilitla", quantity: numUnits, vehicle: keys[unit - 1], meal: false, name: tour.name }} totalCents={Math.round(price * 100)} />
       </> : <>
         <p className="mt-4">Consulta la tarifa y las plazas disponibles para este vehículo.</p>
         <WhatsAppLink placement="cotizador-4x4" />

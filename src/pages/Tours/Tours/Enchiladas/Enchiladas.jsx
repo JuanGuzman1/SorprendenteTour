@@ -3,7 +3,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import "./Enchiladas.scss";
 import { useParams } from "react-router-dom";
 import PriceCard from "../../../../components/PriceCard/PriceCard";
-import { API, graphqlOperation } from "aws-amplify";
+import { API, graphqlOperation } from "../../../../utils/apiClient";
 import { getTour } from "../../../../graphql/queries";
 import { toursIDs } from "../../../../data/toursIDs";
 import { dataTourFormat } from "../../../../utils/helpers";

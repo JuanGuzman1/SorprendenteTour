@@ -92,5 +92,10 @@ exports.handler = async event => {
   if (field === "prepareGuestOrder" && (!settings.email?.sender || !settings.email?.company)) throw checkoutError("CHECKOUT_NOT_CONFIGURED", "El pago está temporalmente fuera de servicio. Contacta al equipo.");
   const tables = { TOUR: process.env.CATALOG_TOUR_TABLE, BUNDLE: process.env.CATALOG_BUNDLE_TABLE, TOUR4X4: process.env.CATALOG_TOUR4X4_TABLE };
   const catalog = { async get(kind, id) { const result = await dynamo.send(new GetItemCommand({ TableName: tables[kind], Key: { id: { S: id } }, ConsistentRead: true })); return decode(result.Item); } };
+  if (["createGuestQuote", "createAdminQuote", "retryQuoteEmail", "retryAdminQuoteEmail", "listAdminQuotes", "getAdminQuote"].includes(field)) {
+    const { createQuoteHandler } = require("./quotes");
+    const { authorizeAdmin, quoteStore, quoteMailer } = require("./quote-runtime");
+    return createQuoteHandler({ store: quoteStore(dynamo, process.env.QUOTES_TABLE, encode, decode), catalog, authorizeAdmin, sendEmail: quoteMailer(settings), log: details => console.error("Quotation email requires retry", details) })(event);
+  }
   return createCheckoutHandler({ store: makeStore(process.env.CHECKOUT_TABLE), catalog, paypal: makePayPal(settings) })(event);
 };

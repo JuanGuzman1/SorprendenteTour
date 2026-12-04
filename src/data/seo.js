@@ -1,5 +1,6 @@
 import { cities, tours, routes4x4, getExperience } from "./catalog";
 import { guides } from "./guides";
+import { isPreview } from "../utils/previewMode";
 export const siteOrigin = "https://www.sorprendentetour.com";
 const pages = {
   "/": ["Tours en la Huasteca Potosina con guías locales", "Explora cascadas, ríos y comunidades con Sorprendente Tour. Tours, paquetes con hotel y rutas 4x4 desde Xilitla y Ciudad Valles."],
@@ -16,7 +17,7 @@ const pages = {
   "/galeria/hoteles/xilitla": ["Hoteles en Xilitla", "Conoce fotografías y opciones de hospedaje en Xilitla para tu viaje a la Huasteca Potosina. Consulta disponibilidad con nuestro equipo."],
   "/galeria/hoteles/ciudad-valles": ["Hoteles en Ciudad Valles", "Conoce fotografías y opciones de hotel en Ciudad Valles para tu paquete con recorridos en la Huasteca Potosina."]
 };
-export const privatePaths = ["/checkout"];
+export const privatePaths = ["/checkout", "/admin", "/admin/cotizaciones"];
 export const legacyRedirects = { "/login": "/checkout", "/confirmar-registro": "/checkout", "/reservaciones": "/checkout" };
 export const publicPaths = [...Object.keys(pages), ...Object.keys(cities).flatMap(city => ["/tours/" + city, "/paquetes/" + city, ...tours.map(tour => "/tours/" + city + "/" + tour.slug)]), ...routes4x4.map(tour => "/tours4x4/" + tour.slug), ...guides.map(guide => "/guias/" + guide.slug)];
 export function pageMeta(pathname) {
@@ -34,12 +35,14 @@ export function pageMeta(pathname) {
   const isPublic = publicPaths.includes(path);
   if (!info) info = privatePaths.includes(path) ? [{
     "/checkout": "Carrito de compras",
+    "/admin": "Administración",
+    "/admin/cotizaciones": "Administración de cotizaciones",
   }[path], "Completa tu compra con correo y celular. Confirma tus recorridos con Sorprendente Tour sin crear una cuenta."] : ["Página no encontrada", "La página que buscas no está disponible. Explora nuestros tours o vuelve al inicio."];
   return {
     title: info[0] + " | Sorprendente Tour",
     description: info[1],
     canonical: siteOrigin + (path === "/" ? "/" : path),
-    robots: isPublic ? "index,follow" : "noindex,follow",
+    robots: isPreview ? "noindex,nofollow" : isPublic ? "index,follow" : "noindex,follow",
     image: siteOrigin + (experience?.image || guide?.image || "/assets/images/optimized/tamul-1600.webp"),
     isPublic,
     path

@@ -1,4 +1,4 @@
-import { API } from "aws-amplify";
+import { API } from "./apiClient";
 import { prepareGuestOrder, completeGuestOrder, guestOrderStatus } from "../graphql/guestCheckout";
 
 const SESSION_KEY = "sorprendente-guest-checkout-v1";
