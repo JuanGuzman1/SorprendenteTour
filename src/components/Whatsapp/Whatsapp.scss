@@ -11,4 +11,12 @@
  .whatsapp-bubble { width: 156px; padding: 10px 13px; font-size: 13px; }
  .whatsapp-bubble strong { font-size: 15px; }
 }
+@media (prefers-reduced-motion: no-preference) {
+ .whatsapp-bubble { animation: whatsapp-bubble-enter 750ms ease-out 250ms both; }
+}
+@keyframes whatsapp-bubble-enter {
+ from { opacity: 0; transform: translate(10px, -50%); }
+ 70% { opacity: 1; transform: translate(-3px, -50%); }
+ to { opacity: 1; transform: translate(0, -50%); }
+}
 @media (prefers-reduced-motion: reduce) { .whatsapp-float { transition: none; } }

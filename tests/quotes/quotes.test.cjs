@@ -99,12 +99,13 @@ test("throttled public requests cannot create a PDF or send email", async () => 
 
 test("PDF template renders public, personalized and long multi-page quotations", async () => {
   const f = fixture(), items = [{ ...f.input.items[0], name: "Tour Acamayas", unitAmountCents: 140000, lineTotalCents: 420000 }];
+  const logo = fs.readFileSync("public/assets/logo.png");
   fs.mkdirSync("tmp/quote-pdf-tests", { recursive: true });
   for (const variant of ["public", "admin", "long"]) {
     const input = { ...f.input, ...(variant !== "public" ? { discount: { type: "PERCENT", value: 1000, reason: "Convenio familiar" } } : {}) };
     if (variant === "long") input.detailsJson = JSON.stringify({ ...f.details, included: "Detalle de la experiencia. ".repeat(70), cancellations: "Condiciones de cambio. ".repeat(70), notes: "Observación del viaje. ".repeat(70) });
     const doc = buildQuote({ input, items, contact: f.contact, id: "ST-TEST-" + variant, source: variant === "public" ? "PUBLIC" : "ADMIN", now });
-    const bytes = await renderQuotePdf(doc), saved = await PDFDocument.load(bytes);
+    const bytes = await renderQuotePdf(doc, logo), saved = await PDFDocument.load(bytes);
     assert.ok(saved.getPageCount() >= 1); assert.equal(saved.getPage(0).getWidth(), 612);
     fs.writeFileSync("tmp/quote-pdf-tests/" + variant + ".pdf", bytes);
   }
@@ -134,4 +135,5 @@ test("quotation storage is private, retained and encrypted with a separate index
   assert.equal(config.Resources.QuotationAdminGroup.Properties.GroupName, "QuotationAdmins");
   assert.equal(fs.readFileSync("amplify/backend/function/CapturePayment/src/quote-model.js", "utf8"), fs.readFileSync("src/quotes/model.js", "utf8"));
   assert.equal(fs.readFileSync("amplify/backend/function/CapturePayment/src/quote-pdf.js", "utf8"), fs.readFileSync("src/quotes/pdf.js", "utf8"));
+  assert.deepEqual(fs.readFileSync("amplify/backend/function/CapturePayment/src/quote-logo.png"), fs.readFileSync("public/assets/logo.png"));
 });

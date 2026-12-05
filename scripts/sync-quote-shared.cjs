@@ -1,7 +1,13 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
-for (const [source, target] of [["src/quotes/model.js", "amplify/backend/function/CapturePayment/src/quote-model.js"], ["src/quotes/pdf.js", "amplify/backend/function/CapturePayment/src/quote-pdf.js"]]) {
-  fs.copyFileSync(path.join(root, source), path.join(root, target));
+const lambdaSource = path.join(root, "amplify/backend/function/CapturePayment/src");
+const sharedFiles = [
+  ["src/quotes/model.js", "quote-model.js"],
+  ["src/quotes/pdf.js", "quote-pdf.js"],
+  ["public/assets/logo.png", "quote-logo.png"],
+];
+for (const [source, target] of sharedFiles) {
+  fs.copyFileSync(path.join(root, source), path.join(lambdaSource, target));
 }
-console.log("Shared quotation validation and PDF template synchronized.");
+console.log("Shared quotation validation, PDF template and logo synchronized.");

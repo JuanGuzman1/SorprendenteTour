@@ -1,7 +1,10 @@
 const { createHash, timingSafeEqual } = require("node:crypto");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
 const { normalizeContact, priceItems } = require("./checkout");
 const { buildQuote } = require("./quote-model");
 const { renderQuotePdf } = require("./quote-pdf");
+const quoteLogo = readFileSync(join(__dirname, "quote-logo.png"));
 const hash = value => createHash("sha256").update(value).digest("hex");
 const operations = new Set(["createGuestQuote", "createAdminQuote", "retryQuoteEmail", "retryAdminQuoteEmail", "listAdminQuotes", "getAdminQuote"]);
 function result(row, includePdf = true) {
@@ -13,7 +16,7 @@ function assertAccess(row, token) {
   const expected = Buffer.from(row.tokenHash || "", "hex"), actual = Buffer.from(hash(token), "hex");
   if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) throw new Error("QUOTE_NOT_FOUND");
 }
-function createQuoteHandler({ store, catalog, authorizeAdmin, sendEmail, clock = () => Date.now(), renderPdf = renderQuotePdf, log = () => {} }) {
+function createQuoteHandler({ store, catalog, authorizeAdmin, sendEmail, clock = () => Date.now(), renderPdf = quote => renderQuotePdf(quote, quoteLogo), log = () => {} }) {
   async function notify(row) {
     const quote = JSON.parse(row.documentJson);
     await Promise.allSettled(["customer", "company"].map(async channel => {

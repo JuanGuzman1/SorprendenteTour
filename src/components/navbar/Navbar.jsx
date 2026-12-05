@@ -4,7 +4,15 @@ import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import { useCartContext } from "../../context/CartContext";
 import "./Navbar.scss";
 
-const links = [["/", "Inicio"], ["/tours", "Tours"], ["/paquetes", "Paquetes con hotel"], ["/tours4x4", "Xilitla 4x4"], ["/guias", "Guías"], ["/contacto", "Contacto"]];
+const links = [
+  ["/", "Inicio"],
+  ["/tours/xilitla", "Tours Xilitla"],
+  ["/tours/ciudad-valles", "Tours Cd. Valles"],
+  ["/paquetes", "Paquetes con hotel"],
+  ["/tours4x4", "Xilitla 4x4"],
+  ["/guias", "Guías"],
+  ["/contacto", "Contacto"],
+];
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { cart } = useCartContext();

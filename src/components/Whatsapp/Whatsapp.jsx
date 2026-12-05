@@ -10,7 +10,7 @@ export default function Whatsapp() {
   } = useLocation();
   const experience = getExperience(pathname);
   return <a href={whatsappUrl(experience)} className="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label={experience ? "Consultar por WhatsApp: " + experience.name : "Consultar por WhatsApp"} onClick={() => trackWhatsApp(experience?.slug, "flotante")}>
-    <span className="whatsapp-bubble">¿tienes dudas? , <strong>Cotiza aqui</strong></span>
+    <span className="whatsapp-bubble">¿Tienes dudas?, <strong>Cotiza aquí</strong></span>
     <WhatsAppIcon aria-hidden="true" />
   </a>;
 }

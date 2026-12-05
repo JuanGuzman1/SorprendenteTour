@@ -29,7 +29,11 @@ export async function quoteRequest(field, variables) {
 export async function downloadQuote(result) {
   let bytes;
   if (result.pdfBase64) bytes = Uint8Array.from(atob(result.pdfBase64), char => char.charCodeAt(0));
-  else bytes = await (await import("./pdf.js")).default.renderQuotePdf(JSON.parse(result.documentJson));
+  else {
+    const [module, logo] = await Promise.all([import("./pdf.js"), fetch("/assets/logo.png")]);
+    if (!logo.ok) throw new Error("No pudimos cargar el logotipo. Vuelve a descargar el PDF.");
+    bytes = await module.default.renderQuotePdf(JSON.parse(result.documentJson), await logo.arrayBuffer());
+  }
   const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
   const link = document.createElement("a"); link.href = url; link.download = result.id + ".pdf";
   document.body.appendChild(link); link.click(); link.remove();

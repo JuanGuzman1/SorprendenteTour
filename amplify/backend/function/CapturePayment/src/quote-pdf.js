@@ -1,12 +1,15 @@
 const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
 const money = cents => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(cents / 100);
 const date = value => value ? new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", day: "2-digit", month: "2-digit", year: "numeric", ...(value.includes("T") ? { hour: "2-digit", minute: "2-digit" } : {}) }).format(new Date(value.includes("T") ? value : value + "T12:00:00Z")) : "Por confirmar";
-async function renderQuotePdf(quote) {
+async function renderQuotePdf(quote, logoBytes) {
   const pdf = await PDFDocument.create();
   pdf.setTitle("Cotización de viaje " + quote.id); pdf.setAuthor("Sorprendente Tour");
   pdf.setCreationDate(new Date(quote.createdAt)); pdf.setModificationDate(new Date(quote.createdAt));
+  const logo = await pdf.embedPng(logoBytes);
   const regular = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const green = rgb(25 / 255, 76 / 255, 75 / 255), pale = rgb(.95, .97, .96), border = rgb(.83, .88, .86);
+  const headerGreen = rgb(7 / 255, 84 / 255, 72 / 255);
+  const white = rgb(1, 1, 1);
   const left = 57.6, width = 496.8;
   const compact = quote.items.length > 1;
   let page, y;
@@ -29,9 +32,20 @@ async function renderQuotePdf(quote) {
     return lines;
   }
   function newPage(first = false) {
-    page = pdf.addPage([612, 792]); y = 745;
-    page.drawText("SORPRENDENTE TOUR", { x: left, y, size: first ? 17 : 12, font: bold, color: green }); y -= first ? 34 : 23;
-    if (first) { page.drawText("Cotización de viaje", { x: left, y, size: 25, font: bold, color: green }); y -= 24; }
+    page = pdf.addPage([612, 792]);
+    const headerTop = 758;
+    const headerHeight = first ? 60 : 34;
+    const headerBottom = headerTop - headerHeight;
+    const mark = logo.scaleToFit(first ? 89 : 44, first ? 47 : 24);
+    page.drawRectangle({ x: left, y: headerBottom, width, height: headerHeight, color: headerGreen });
+    page.drawImage(logo, {
+      x: left + width - mark.width - 13,
+      y: headerBottom + (headerHeight - mark.height) / 2,
+      ...mark
+    });
+    page.drawText("SORPRENDENTE TOUR", { x: left + 14, y: first ? 741 : 736, size: 11, font: bold, color: white });
+    if (first) page.drawText("Cotización de viaje", { x: left + 14, y: 711, size: 25, font: bold, color: white });
+    y = headerBottom - 12;
     const meta = "Folio " + quote.id + "   Emisión " + date(quote.createdAt) + "   Vigente hasta " + date(quote.expiresAt);
     for (const line of wrap(meta, width, 8)) { page.drawText(line, { x: left, y, size: 8, font: regular, color: green }); y -= 11; }
     y -= 8;
