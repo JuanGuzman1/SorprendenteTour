@@ -80,10 +80,12 @@ async function renderQuotePdf(quote, logoBytes) {
   const serviceHeader = () => row(["Concepto y fecha", "Cantidad y unidad", "Precio unitario", "Importe MXN"], columns, { header: true, size: 8 });
   serviceHeader();
   for (const item of quote.items) {
-    const name = item.name + (item.vehicleLabel ? " - " + item.vehicleLabel : "") + "\n" + date(item.date) + (item.departure ? " / " + (item.departure === "xilitla" ? "Xilitla" : "Ciudad Valles") : "");
+    const name = item.name + (item.vehicleLabel ? " - " + item.vehicleLabel : "") + "\n" + date(item.date) + (item.departure ? " / " + (item.departure === "xilitla" ? "Xilitla" : "Ciudad Valles") : "") + (item.travelNote ? "\n" + item.travelNote : "");
+    const quantity = item.rates ? item.rates.map(rate => `${rate.quantity} de ${rate.unit}`).join("\n") : item.quantity + " " + item.unit;
+    const unitPrice = item.rates ? item.rates.map(rate => money(rate.cents)).join("\n") : money(item.unitAmountCents);
     const height = Math.max(...[wrap(name, columns[0] - 14).length, 2]) * 12 + 13;
     if (y - height < 64) { newPage(); heading("Servicios cotizados (continuación)"); serviceHeader(); }
-    row([name, item.quantity + " " + item.unit, money(item.unitAmountCents), money(item.lineTotalCents)], columns, { align: ["left", "left", "right", "right"] });
+    row([name, quantity, unitPrice, money(item.lineTotalCents)], columns, { align: ["left", "left", "right", "right"] });
   }
   y -= 12;
   if (quote.source === "ADMIN" && quote.discountCents > 0) {

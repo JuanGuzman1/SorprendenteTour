@@ -107,6 +107,9 @@ h1, h2, h3 { line-height: 1.2; }
 .price-card .button { width: 100%; margin-top: 20px; }
 .price-card button:disabled { opacity: .5; cursor: not-allowed; }
 /* Existing detail pages keep their itinerary and photographs within a fluid layout. */
+main:has(.catalog-page, .tour-detail, .offroad-detail) { background: #fff; }
+.catalog-page, .tour-detail, .offroad-detail { background: #fff; display: flow-root; }
+.tour-detail .detail-content .text-white { color: var(--ink); }
 .tour-detail > [class*="header-"] { min-height: 220px; height: 270px; padding: 28px 24px; box-shadow: inset 0 0 0 100vmax #002c2c70; }
 .tour-detail > [class*="header-"] h1 { font-size: clamp(1.8rem,4vw,3rem); text-align: center; max-width: 960px; }
 .tour-detail > .detail-layout { width: min(1180px,calc(100% - 48px)); margin-inline: auto; display: flex; gap: 32px; }

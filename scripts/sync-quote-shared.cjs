@@ -5,6 +5,8 @@ const lambdaSource = path.join(root, "amplify/backend/function/CapturePayment/sr
 const sharedFiles = [
   ["src/quotes/model.js", "quote-model.js"],
   ["src/quotes/pdf.js", "quote-pdf.js"],
+  ["src/data/grutaDeXilo.js", "gruta-de-xilo.js"],
+  ["src/data/travesiaDelCafe.js", "travesia-del-cafe.js"],
   ["public/assets/logo.png", "quote-logo.png"],
 ];
 for (const [source, target] of sharedFiles) {

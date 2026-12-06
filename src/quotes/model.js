@@ -26,6 +26,12 @@ function buildQuote({ input, items, contact, id, source = "PUBLIC", now = Date.n
   if (!Array.isArray(childrenAges) || childrenAges.length > 30 || childrenAges.some(age => !Number.isInteger(age) || age < 0 || age > 17)) fail("Las edades de menores deben estar entre 0 y 17 años.");
   if (!Number.isInteger(raw.adults) || raw.adults < 1 || raw.adults > 100) fail("Indica al menos un adulto.");
   if (!admin && items.some(item => item.kind !== "TOUR4X4" && item.quantity !== raw.adults + childrenAges.length)) fail("El grupo debe coincidir con las personas cotizadas.");
+  if (!admin) {
+    for (const item of items.filter(item => Number.isInteger(item.childMaxAge))) {
+      if (item.minAge && childrenAges.some(age => age < item.minAge)) fail(`El recorrido admite viajeros desde los ${item.minAge} años.`);
+      if (childrenAges.filter(age => age <= item.childMaxAge).length !== item.childQuantity) fail("Las edades indicadas deben coincidir con la cantidad seleccionada para la tarifa infantil.");
+    }
+  }
   if (!contact.name) fail("Indica el nombre completo del cliente.");
   const pickup = text(raw.pickup);
   if (!pickup) fail("Indica el hotel o punto de salida.");

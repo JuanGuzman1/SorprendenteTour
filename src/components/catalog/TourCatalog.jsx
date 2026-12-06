@@ -27,7 +27,7 @@ export default function TourCatalog({
       </nav>}
       <h2>{offroad ? "Encuentra tu ruta 4x4" : "Elige el destino de tu recorrido"}</h2>
       <p className="section-description">{offroad ? "Las tarifas se cotizan por unidad. Los accesos y actividades dependen de la ruta y las condiciones del día." : "Los horarios, accesos y actividades se confirman al cotizar. Las actividades opcionales pueden tener costo adicional."}</p>
-      <div className="experience-grid">{items.map(item => <ExperienceCard key={item.slug} experience={item} city={offroad ? "Salida desde Xilitla" : city ? `Salida desde ${city}` : "Xilitla y Ciudad Valles"} vehicle={offroad} to={offroad ? `/tours4x4/${item.slug}` : `/tours/${place || "ciudad-valles"}/${item.slug}`} />)}</div>
+      <div className="experience-grid">{items.map(item => <ExperienceCard key={item.slug} experience={item} city={place === "ciudad-valles" && item.vallesTransfer ? "Traslado desde Ciudad Valles por cotizar" : offroad ? "Salida desde Xilitla" : city ? `Salida desde ${city}` : "Xilitla y Ciudad Valles"} vehicle={offroad} to={offroad ? `/tours4x4/${item.slug}` : `/tours/${place || "ciudad-valles"}/${item.slug}`} />)}</div>
       <div className="catalog-help">
         <h2>Te ayudamos a elegir</h2>
         <p>Cuéntanos cuándo viajas, con quién vienes y qué te gustaría conocer.</p>

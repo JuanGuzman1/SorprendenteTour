@@ -52,6 +52,38 @@ test("tour meals and group package occupancy use the published calculation",asyn
   const [bundle]=await priceItems([{kind:"BUNDLE",productId:"bundle-1",departure:"xilitla",quantity:6,meal:true}],f.catalog);
   assert.equal(bundle.lineTotalCents,900000);assert.equal(bundle.meal,true);
 });
+test("Gruta de Xilo uses published age rates and excludes the separately quoted Valles transfer", async () => {
+  const f = fixture();
+  f.input.items = [{ productId: "gruta-de-xilo", kind: "TOUR", departure: "ciudad-valles", quantity: 3, childQuantity: 1, meal: false }];
+  f.input.expectedTotalCents = 243000;
+  const prepared = await f.prepare();
+  assert.equal(prepared.totalCents, 243000);
+  assert.equal(prepared.priceChanged, false);
+  const [item] = JSON.parse(prepared.cartJson);
+  assert.deepEqual(item.rates.map(rate => [rate.quantity, rate.cents]), [[2, 90000], [1, 63000]]);
+  assert.match(item.travelNote, /Ciudad Valles se cotiza aparte/);
+  for (const changes of [{ quantity: 9 }, { childQuantity: 3 }, { childQuantity: -1 }, { meal: true }]) {
+    await assert.rejects(priceItems([{ ...f.input.items[0], ...changes }], f.catalog), /INVALID_CART/);
+  }
+});
+test("Travesía del Café counts free children toward capacity and requires two paying travelers", async () => {
+  const f = fixture();
+  const selection = { productId: "travesia-del-cafe", kind: "TOUR", departure: "ciudad-valles", quantity: 4, childQuantity: 1, meal: false };
+  f.input.items = [selection];
+  f.input.expectedTotalCents = 270000;
+  const prepared = await f.prepare();
+  assert.equal(prepared.totalCents, 270000);
+  assert.equal(prepared.priceChanged, false);
+  const [item] = JSON.parse(prepared.cartJson);
+  assert.deepEqual(item.rates.map(rate => [rate.quantity, rate.cents]), [[3, 90000], [1, 0]]);
+  assert.match(item.travelNote, /Ciudad Valles se cotiza aparte/);
+  const [fullGroup] = await priceItems([{ ...selection, quantity: 12, childQuantity: 10, departure: "xilitla" }], f.catalog);
+  assert.equal(fullGroup.lineTotalCents, 180000);
+  assert.match(fullGroup.travelNote, /traslado redondo en RZR/);
+  for (const changes of [{ quantity: 13 }, { childQuantity: 3 }, { childQuantity: -1 }, { childQuantity: 1.5 }, { meal: true }]) {
+    await assert.rejects(priceItems([{ ...selection, ...changes }], f.catalog), /INVALID_CART/);
+  }
+});
 test("4x4 uses the selected vehicle rate per unit",async()=>{
   const f=fixture();const [item]=await priceItems([{kind:"TOUR4X4",productId:"vehicle-1",departure:"xilitla",quantity:2,meal:false,vehicle:"rzr900"}],f.catalog);
   assert.equal(item.lineTotalCents,500000);assert.equal(item.vehicleLabel,"RZR 900");

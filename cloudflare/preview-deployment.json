@@ -1,7 +1,7 @@
 {
   "worker": "sorprendente-tour-revision-20261204",
   "url": "https://sorprendente-tour-revision-20261204.dev-sa.workers.dev",
-  "versionId": "d0c52074-a25e-4b10-837c-0e6ef1b4c95c",
+  "versionId": "c4d8f32a-0aae-454f-8123-de1be063251d",
   "purpose": "Client review with demonstration data and no production services",
   "config": "wrangler.preview.jsonc",
   "features": [
@@ -10,6 +10,9 @@
     "Administrative quotations with personalized discounts and history",
     "Animated WhatsApp quotation prompt",
     "Branded PDF quotation header",
-    "Updated optional meal in Xilitla packages"
+    "Updated optional meal in Xilitla packages",
+    "Gruta de Xilo in both city catalogs with published rates and supplied photos",
+    "Travesía del Café in both city catalogs with published rates and seven supplied photos",
+    "White backgrounds across tour pages"
   ]
 }

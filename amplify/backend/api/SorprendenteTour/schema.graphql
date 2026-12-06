@@ -85,7 +85,7 @@ type Query {
 
 enum GuestProductKind { TOUR BUNDLE TOUR4X4 }
 input GuestContactInput { email: String!, phone: String!, name: String }
-input GuestCartItemInput { productId: ID!, kind: GuestProductKind!, departure: String!, quantity: Int!, meal: Boolean!, vehicle: String }
+input GuestCartItemInput { productId: ID!, kind: GuestProductKind!, departure: String!, quantity: Int!, meal: Boolean!, vehicle: String, childQuantity: Int }
 input GuestCheckoutInput { contact: GuestContactInput!, items: [GuestCartItemInput!]!, acceptedTerms: Boolean!, expectedTotalCents: Int! }
 input GuestOrderAccessInput { orderId: ID!, checkoutToken: String! }
 type GuestPaymentIntent { orderId: ID!, paymentId: String!, checkoutToken: String!, paypalClientId: String!, totalCents: Int!, currency: String!, cartJson: String!, email: String!, phone: String!, priceChanged: Boolean! }

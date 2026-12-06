@@ -92,6 +92,36 @@ test("discounts cannot be negative or reach the full subtotal", async () => {
   }
 });
 
+test("a public Gruta de Xilo PDF validates the minimum age and the selected rate", async () => {
+  const f = fixture();
+  const [selection] = f.input.items;
+  f.input.items = [{ ...selection, productId: "gruta-de-xilo", quantity: 2, meal: false, childQuantity: 1 }];
+  for (const age of [7, 11]) {
+    f.input.detailsJson = JSON.stringify({ ...f.details, adults: 1, childrenAges: [age] });
+    await assert.rejects(f.invoke("createGuestQuote", { input: f.input }), /INVALID_QUOTE/);
+  }
+  f.input.detailsJson = JSON.stringify({ ...f.details, adults: 1, childrenAges: [8] });
+  const response = await f.invoke("createGuestQuote", { input: f.input });
+  const document = JSON.parse(response.documentJson);
+  assert.equal(document.totalCents, 153000);
+  assert.match(document.items[0].travelNote, /Ciudad Valles se cotiza aparte/);
+  await PDFDocument.load(Buffer.from(response.pdfBase64, "base64"));
+});
+test("Travesía del Café quotes verify the free age band and render the correct total", async () => {
+  const f = fixture();
+  const [selection] = f.input.items;
+  f.input.items = [{ ...selection, productId: "travesia-del-cafe", quantity: 4, meal: false, childQuantity: 1 }];
+  f.input.detailsJson = JSON.stringify({ ...f.details, childrenAges: [4, 7] });
+  await assert.rejects(f.invoke("createGuestQuote", { input: f.input }), /tarifa infantil/);
+  f.input.detailsJson = JSON.stringify({ ...f.details, childrenAges: [3, 4] });
+  const response = await f.invoke("createGuestQuote", { input: f.input });
+  const document = JSON.parse(response.documentJson);
+  assert.equal(document.totalCents, 270000);
+  assert.equal(document.validityDays, 5);
+  assert.deepEqual(document.items[0].rates.map(rate => rate.cents), [90000, 0]);
+  await PDFDocument.load(Buffer.from(response.pdfBase64, "base64"));
+});
+
 test("throttled public requests cannot create a PDF or send email", async () => {
   const f = fixture(); f.store.throttle = async () => { throw Error("QUOTE_RATE_LIMIT"); };
   await assert.rejects(f.invoke("createGuestQuote", { input: f.input }), /QUOTE_RATE_LIMIT/); assert.equal(f.emails.length, 0); assert.equal(f.records.size, 0);

@@ -1,5 +1,6 @@
 import { API } from "../utils/apiClient";
 import * as operations from "../graphql/quotes";
+import { cartInput } from "../utils/guestCheckout";
 export function quotationToken() {
   const bytes = new Uint8Array(32); window.crypto.getRandomValues(bytes);
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -10,9 +11,7 @@ export function quoteContact(value) {
   if (!/^\d{8,15}$/.test(phone) || phone.startsWith("0")) throw new Error("Revisa el celular y el código de país.");
   return { name: value.name.trim(), email: value.email.trim().toLowerCase(), phone: "+" + phone };
 }
-export function quoteItems(items) {
-  return items.map(({ productId, kind, departure, quantity, meal, vehicle }) => ({ productId, kind, departure, quantity, meal: Boolean(meal), vehicle: vehicle || null }));
-}
+export const quoteItems = cartInput;
 export async function quoteRequest(field, variables) {
   try {
     const response = await API.graphql({ query: operations[field], variables, authMode: "API_KEY" });

@@ -1,4 +1,6 @@
 const { createHash, randomBytes, randomUUID, timingSafeEqual } = require("node:crypto");
+const { grutaDeXilo, priceGrutaDeXilo } = require("./gruta-de-xilo");
+const { travesiaDelCafe, priceTravesiaDelCafe } = require("./travesia-del-cafe");
 
 const CITIES = new Set(["xilitla", "ciudad-valles"]);
 const VEHICLES = {
@@ -37,6 +39,8 @@ function toCents(value) {
 async function priceItems(items, catalog) {
   if (!Array.isArray(items) || !items.length || items.length > 20) throw checkoutError("INVALID_CART", "Revisa los recorridos de tu carrito.");
   return Promise.all(items.map(async item => {
+    if (item.productId === grutaDeXilo.id) return priceGrutaDeXilo(item);
+    if (item.productId === travesiaDelCafe.id) return priceTravesiaDelCafe(item);
     if (!["TOUR", "BUNDLE", "TOUR4X4"].includes(item.kind) || typeof item.productId !== "string" || !/^[a-zA-Z0-9-]{1,100}$/.test(item.productId)) {
       throw checkoutError("INVALID_CART", "Selecciona nuevamente el recorrido desde el catálogo.");
     }

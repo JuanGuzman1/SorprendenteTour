@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { formatMoney } from "../../utils/guestCheckout";
 export default function ExperienceCard({
   experience,
   to,
@@ -15,8 +16,7 @@ export default function ExperienceCard({
       <p>{experience.activity}</p>
       <p className="experience-duration">{experience.duration}</p>
       <p className="experience-price">
-        Cotiza
-        {" "}{vehicle ? "por vehículo" : "por persona"}
+        {experience.priceFromCents ? `${formatMoney(experience.priceFromCents)} MXN por persona` : `Cotiza ${vehicle ? "por vehículo" : "por persona"}`}
       </p>
       <Link className="text-link" to={to}>
         Ver recorrido

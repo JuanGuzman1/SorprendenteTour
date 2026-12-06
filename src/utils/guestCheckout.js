@@ -34,6 +34,7 @@ export function cartInput(cart) {
   return cart.map(item => ({
     kind: item.kind, productId: item.productId, departure: item.departure,
     quantity: item.quantity, meal: Boolean(item.meal), vehicle: item.vehicle || null,
+    ...(item.childQuantity != null ? { childQuantity: item.childQuantity } : {}),
   }));
 }
 export const prepareCheckout = input => {
@@ -54,10 +55,19 @@ export function saveCheckoutSession(session) {
 export function receiptItems(receipt) {
   try { const result = JSON.parse(receipt.cartJson); return Array.isArray(result) ? result : []; } catch { return []; }
 }
+export function childRateDescription(item) {
+  if (!(item.childQuantity > 0)) return "";
+  const childRate = item.rates?.[1];
+  const suffix = childRate?.cents === 0 ? " sin costo" : " con tarifa infantil";
+  return `${item.childQuantity} de ${childRate?.unit || "8 a 10 años"}${suffix}`;
+}
 export function orderWhatsAppUrl(receipt) {
   const lines = receiptItems(receipt).map(item => {
     const options = item.kind === "TOUR4X4" ? item.vehicleLabel : (item.meal ? "Alimentos incluidos" : "Sin alimentos adicionales");
-    return item.name + " · " + item.quantity + (item.kind === "TOUR4X4" ? " vehículo(s)" : " persona(s)") + " · salida de " + (item.departure === "xilitla" ? "Xilitla" : "Ciudad Valles") + (options ? " · " + options : "") + " · " + formatMoney(item.lineTotalCents) + " MXN";
+    const travel = item.travelNote || "salida de " + (item.departure === "xilitla" ? "Xilitla" : "Ciudad Valles");
+    const childRate = childRateDescription(item);
+    const rates = childRate ? " · " + childRate : "";
+    return item.name + " · " + item.quantity + (item.kind === "TOUR4X4" ? " vehículo(s)" : " persona(s)") + rates + " · " + travel + (options ? " · " + options : "") + " · " + formatMoney(item.lineTotalCents) + " MXN";
   });
   const text = ["Hola, realicé el pedido " + receipt.id + " en Sorprendente Tour.", "Correo: " + receipt.email, "Celular: " + receipt.phone, ...lines, "Total pagado: " + formatMoney(receipt.totalCents) + " MXN.", "Referencia PayPal: " + receipt.paymentId, "Quisiera confirmar fecha, horario y punto de encuentro."].join("\n");
   return "https://wa.me/" + companyWhatsApp + "?text=" + encodeURIComponent(text);

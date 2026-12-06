@@ -1,5 +1,7 @@
 import quoteModel from "./model.js";
 import { vehicles } from "./services";
+import { grutaDeXilo, priceGrutaDeXilo } from "../data/grutaDeXilo";
+import { travesiaDelCafe, priceTravesiaDelCafe } from "../data/travesiaDelCafe";
 const { buildQuote } = quoteModel;
 const KEY = "sorprendente-preview-quotes-v1";
 let memory = {};
@@ -20,6 +22,8 @@ export async function previewQuoteGraphql({ query, variables = {} }, catalogs) {
   const input = variables.input, id = "ST-DEMO-" + input.idempotencyToken.slice(0, 16);
   if (saved[id]) return { data: { [field]: output(saved[id]) } };
   const items = input.items.map(item => {
+    if (item.productId === grutaDeXilo.id) return priceGrutaDeXilo(item);
+    if (item.productId === travesiaDelCafe.id) return priceTravesiaDelCafe(item);
     const product = catalogs[item.kind]?.find(product => product.id === item.productId);
     if (!product) throw new Error("INVALID_QUOTE: Selecciona un recorrido disponible.");
     const suffix = item.departure === "xilitla" ? "Xilitla" : "Valles";

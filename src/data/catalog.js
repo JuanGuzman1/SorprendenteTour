@@ -1,9 +1,12 @@
+import { grutaDeXilo } from "./grutaDeXilo";
+import { travesiaDelCafe } from "./travesiaDelCafe";
+
 export const cities = {
   xilitla: "Xilitla",
   "ciudad-valles": "Ciudad Valles"
 };
 
-// Descriptions and durations come from existing pages. Prices stay in the API.
+// Most rates are loaded from the catalog API. Some tours use published age-based rates.
 export const tours = [{
   slug: "zacahuil",
   name: "Tour Zacahuil",
@@ -53,6 +56,26 @@ export const tours = [{
   activity: "Arqueología y cultura",
   duration: "Un día · confirmar horario",
   image: "/assets/images/tours/arqueologico/image1.jpg"
+}, {
+  slug: grutaDeXilo.id,
+  productId: grutaDeXilo.id,
+  name: grutaDeXilo.name,
+  destination: "Exploración nocturna en Xilitla",
+  activity: "Caminata, formaciones rocosas y pozas naturales",
+  duration: "3 horas aprox. · desde 8 años",
+  image: "/assets/images/tours/gruta-de-xilo/grupo-en-la-gruta.jpg",
+  priceFromCents: grutaDeXilo.adultCents,
+  vallesTransfer: grutaDeXilo.vallesTransfer,
+}, {
+  slug: travesiaDelCafe.id,
+  productId: travesiaDelCafe.id,
+  name: travesiaDelCafe.name,
+  destination: "Finca cafetalera de Xilitla",
+  activity: "Cafetal, paseo en RZR y cata de café",
+  duration: "3½ a 4 horas · dificultad fácil",
+  image: "/assets/images/tours/travesia-del-cafe/grupo-en-el-cafetal.jpg",
+  priceFromCents: travesiaDelCafe.adultCents,
+  vallesTransfer: travesiaDelCafe.vallesTransfer,
 }];
 export const routes4x4 = [{
   slug: "trinidad",

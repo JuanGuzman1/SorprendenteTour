@@ -3,7 +3,7 @@ import { toursIDs, tours4X4IDs } from "../data/toursIDs";
 import { bundlesIDs } from "../data/bundlesIDs";
 const capital = value => value[0].toUpperCase() + value.slice(1);
 export const quoteServices = [
-  ...tours.map(tour => ({ productId: toursIDs["tour" + capital(tour.slug)], kind: "TOUR", name: tour.name + " — " + tour.destination })),
+  ...tours.map(tour => ({ productId: tour.productId || toursIDs["tour" + capital(tour.slug)], kind: "TOUR", name: tour.name + " — " + tour.destination })),
   ...routes4x4.map(tour => ({ productId: tours4X4IDs["ruta" + capital(tour.slug)], kind: "TOUR4X4", name: tour.name })),
   ...Object.values(bundlesIDs).map((productId, index) => ({ productId, kind: "BUNDLE", name: (index + 1) + " tour(s) y " + (index + 2) + " noches" }))
 ];

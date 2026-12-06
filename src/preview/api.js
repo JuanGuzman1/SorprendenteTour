@@ -1,5 +1,7 @@
 import { toursIDs, tours4X4IDs } from "../data/toursIDs";
 import { bundlesIDs } from "../data/bundlesIDs";
+import { grutaDeXilo, priceGrutaDeXilo } from "../data/grutaDeXilo";
+import { travesiaDelCafe, priceTravesiaDelCafe } from "../data/travesiaDelCafe";
 
 // Illustrative rates for the client review, never live prices or availability.
 const tourNames = ["Tour Zacahuil", "Tour Bocoles", "Tour Enchiladas", "Tour Acamayas", "Tour Mojarras", "Tour Marranada", "Tour Arqueológico"];
@@ -32,6 +34,8 @@ function prepare(input) {
   if (!input.acceptedTerms) throw new Error("TERMS_REQUIRED");
   if (!input.items?.length) throw new Error("INVALID_CART");
   const items = input.items.map(item => {
+    if (item.productId === grutaDeXilo.id) return priceGrutaDeXilo(item);
+    if (item.productId === travesiaDelCafe.id) return priceTravesiaDelCafe(item);
     const product = catalogs[item.kind]?.find(product => product.id === item.productId);
     if (!product || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 12 || !["xilitla", "ciudad-valles"].includes(item.departure)) throw new Error("INVALID_CART");
     const suffix = item.departure === "xilitla" ? "Xilitla" : "Valles";

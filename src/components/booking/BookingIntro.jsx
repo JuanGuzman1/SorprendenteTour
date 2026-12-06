@@ -23,8 +23,7 @@ export function BookingIntro() {
   return <section className="booking-intro content-width" aria-label="Datos del recorrido y disponibilidad">
     <div>
       <p className="eyebrow">
-        Salida desde
-        {" "}{experience.city}
+        {experience.city === "Ciudad Valles" && experience.vallesTransfer ? "Desde Ciudad Valles · traslado por cotizar" : `Salida desde ${experience.city}`}
       </p>
       <h2>{experience.destination}</h2>
       <p>

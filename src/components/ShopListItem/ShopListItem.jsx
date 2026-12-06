@@ -1,7 +1,7 @@
 import React from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import { useCartContext } from "../../context/CartContext";
-import { formatMoney } from "../../utils/guestCheckout";
+import { childRateDescription, formatMoney } from "../../utils/guestCheckout";
 
 export default function ShopListItem({ item, index, readOnly = false }) {
   const { setCart } = useCartContext();
@@ -13,7 +13,8 @@ export default function ShopListItem({ item, index, readOnly = false }) {
       <div className="checkout-item-details">
         <h3>{item.name}</h3>
         <p>{quantity} {vehicle ? (quantity === 1 ? "vehículo" : "vehículos") : "personas"}</p>
-        {item.departure && <p>Salida desde {item.departure === "xilitla" ? "Xilitla" : "Ciudad Valles"}</p>}
+        {item.travelNote ? <p>{item.travelNote}</p> : item.departure && <p>Salida desde {item.departure === "xilitla" ? "Xilitla" : "Ciudad Valles"}</p>}
+        {item.childQuantity > 0 && <p>{childRateDescription(item)}</p>}
         {item.vehicleLabel && <p>{item.vehicleLabel}</p>}
         {!vehicle && <p>{item.meal || item.breakfast === "si" ? "Alimentos incluidos en la opción elegida" : "Sin alimentos adicionales"}</p>}
       </div>
