@@ -3,6 +3,7 @@ import QuoteFields from "./QuoteFields";
 import { detailsInput, downloadQuote, emptyQuoteDetails, quotationToken, quoteContact, quoteItems, quoteRequest } from "./client";
 import { isPreview } from "../utils/previewMode";
 import { bundlesIDs } from "../data/bundlesIDs";
+import { cartInquiryWhatsAppUrl } from "../utils/guestCheckout";
 import "./Quotes.scss";
 export default function QuoteRequest({ item, totalCents }) {
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
@@ -35,6 +36,7 @@ export default function QuoteRequest({ item, totalCents }) {
     try { setResult(await quoteRequest("retryQuoteEmail", { input: { id: result.id, accessToken: key.current } })); }
     catch (error) { setError(error.message); } finally { setBusy(false); }
   }
+  if (isPreview) return <a className="button button-outline quote-open" href={cartInquiryWhatsAppUrl([{ ...item, lineTotalCents: totalCents }])} target="_blank" rel="noopener noreferrer">Solicitar cotización por WhatsApp</a>;
   return <>
     <button type="button" className="button button-outline quote-open" onClick={() => setOpen(true)}>Cotización en PDF · 5 días de vigencia</button>
     <dialog ref={dialog} className="quote-dialog" aria-labelledby="quote-title" onCancel={event => { if (busy) event.preventDefault(); else setOpen(false); }} onClose={() => setOpen(false)}>
@@ -42,12 +44,11 @@ export default function QuoteRequest({ item, totalCents }) {
       <p className="eyebrow">Tu viaje, por escrito</p><h2 id="quote-title">Cotiza {item.name}</h2>
       <p className="quote-summary">{item.quantity} {item.kind === "TOUR4X4" ? "vehículo(s)" : "personas"} · {new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(totalCents / 100)} MXN</p>
       <p>Completa los datos de tu viaje. La cotización tendrá vigencia de cinco días; los horarios y la disponibilidad se confirman con el equipo.</p>
-      {isPreview && <p className="quote-notice">Demostración: puedes descargar el PDF de ejemplo. No se enviarán correos.</p>}
       <form onSubmit={submit} onChange={() => { if (!busy && !result) key.current = null; }}>
-        <fieldset disabled={busy || Boolean(result)}><QuoteFields contact={contact} setContact={setContact} details={details} setDetails={updateDetails} quantity={item.quantity} vehicle={item.kind === "TOUR4X4"} lodging={item.kind === "BUNDLE"} minAge={item.minAge} childMaxAge={item.childMaxAge} childQuantity={item.childQuantity} /></fieldset>
+        <fieldset disabled={busy || Boolean(result)}><QuoteFields contact={contact} setContact={setContact} details={details} setDetails={updateDetails} quantity={item.quantity} vehicle={item.kind === "TOUR4X4"} lodging={item.kind === "BUNDLE"} ageRates={item} /></fieldset>
         {!result && <button type="submit" className="button button-primary" disabled={busy}>{busy ? "Generando cotización…" : "Generar PDF y enviar por correo"}</button>}
       </form>
-      {result && <section className="quote-result" aria-live="polite"><h3>Cotización {result.id}</h3><p>{result.emailStatus === "DISABLED" ? "PDF de demostración listo. No se enviaron correos." : result.emailStatus === "SENT" ? "PDF listo y enviado por correo al cliente y a la empresa." : "El PDF está listo. El envío de correo sigue pendiente; puedes reintentarlo."}</p><div className="button-row"><button type="button" className="button button-primary" onClick={() => downloadQuote(result).catch(error => setError(error.message))}>Descargar PDF</button>{!["SENT", "DISABLED"].includes(result.emailStatus) && <button type="button" className="button button-outline" disabled={busy} onClick={retry}>Reintentar envío por correo</button>}</div></section>}
+      {result && <section className="quote-result" aria-live="polite"><h3>Cotización {result.id}</h3><p>{result.emailStatus === "DISABLED" ? "Tu PDF está listo para descargar." : result.emailStatus === "SENT" ? "PDF listo y enviado por correo al cliente y a la empresa." : "El PDF está listo. El envío de correo sigue pendiente. Puedes reintentarlo."}</p><div className="button-row"><button type="button" className="button button-primary" onClick={() => downloadQuote(result).catch(error => setError(error.message))}>Descargar PDF</button>{!["SENT", "DISABLED"].includes(result.emailStatus) && <button type="button" className="button button-outline" disabled={busy} onClick={retry}>Reintentar envío por correo</button>}</div></section>}
       {error && <p className="quote-error" role="alert">{error}</p>}
     </dialog>
   </>;

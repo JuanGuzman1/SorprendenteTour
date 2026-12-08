@@ -1,5 +1,7 @@
 import { grutaDeXilo } from "./grutaDeXilo";
 import { travesiaDelCafe } from "./travesiaDelCafe";
+import { adventureTours } from "./adventureTours";
+import { adventureDetails, adventurePhoto } from "./adventureDetails";
 
 export const cities = {
   xilitla: "Xilitla",
@@ -76,7 +78,20 @@ export const tours = [{
   image: "/assets/images/tours/travesia-del-cafe/grupo-en-el-cafetal.jpg",
   priceFromCents: travesiaDelCafe.adultCents,
   vallesTransfer: travesiaDelCafe.vallesTransfer,
-}];
+}, ...adventureTours.map(tour => {
+  const { destination, activity, duration, photos } = adventureDetails[tour.id];
+  return {
+    slug: tour.id,
+    productId: tour.id,
+    name: tour.name,
+    destination,
+    activity,
+    duration,
+    image: adventurePhoto(tour.id, photos[0][0]),
+    priceFromCents: tour.adultCents,
+    vallesTransfer: tour.vallesTransfer,
+  };
+})];
 export const routes4x4 = [{
   slug: "trinidad",
   name: "Ruta Trinidad",

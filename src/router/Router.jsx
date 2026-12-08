@@ -19,6 +19,8 @@ import Marranada from "../pages/Tours/Tours/Marranada/Marranada";
 import Arqueologico from "../pages/Tours/Tours/Arqueologico/Arqueologico";
 import GrutaDeXilo from "../pages/Tours/Tours/GrutaDeXilo/GrutaDeXilo";
 import TravesiaDelCafe from "../pages/Tours/Tours/TravesiaDelCafe/TravesiaDelCafe";
+import AdventureTour from "../pages/Tours/Tours/AdventureTour";
+import { adventureTours } from "../data/adventureTours";
 import Tours4X4 from "../pages/Tours4x4/Tours4X4";
 import Trinidad from "../pages/Tours4x4/Tours/Trinidad/Trinidad";
 import Surrealista from "../pages/Tours4x4/Tours/Surrealista/Surrealista";
@@ -72,6 +74,7 @@ function Router() {
       <Route path="/tours/:place/arqueologico" element={<Arqueologico />} />
       <Route path="/tours/:place/gruta-de-xilo" element={<GrutaDeXilo />} />
       <Route path="/tours/:place/travesia-del-cafe" element={<TravesiaDelCafe />} />
+      {adventureTours.map(tour => <Route key={tour.id} path={`/tours/:place/${tour.id}`} element={<AdventureTour tour={tour} />} />)}
 
       {/* tours 4x4 */}
       <Route path="/tours4x4" element={<Tours4X4 />} />

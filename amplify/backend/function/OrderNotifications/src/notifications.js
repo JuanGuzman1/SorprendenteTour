@@ -3,9 +3,11 @@ const money = cents => new Intl.NumberFormat("es-MX", { style: "currency", curre
 function describeItem(item) {
   const options = item.kind === "TOUR4X4" ? item.vehicleLabel : (item.meal ? "Alimentos incluidos" : "Sin alimentos adicionales");
   const travel = item.travelNote || (item.departure === "xilitla" ? "Xilitla" : "Ciudad Valles");
-  const childRate = item.rates?.[1];
-  const rates = item.childQuantity > 0 ? ` · ${item.childQuantity} de ${childRate?.unit || "8 a 10 años"}${childRate?.cents === 0 ? " sin costo" : " con tarifa infantil"}` : "";
-  return item.name + " · " + travel + " · " + item.quantity + (item.kind === "TOUR4X4" ? " vehículo(s)" : " persona(s)") + rates + (options ? " · " + options : "");
+  const childRates = item.rates
+    ? item.rates.slice(1).map(rate => `${rate.quantity} de ${rate.unit}${rate.cents === 0 ? " sin costo" : " con tarifa infantil"}`)
+    : item.childQuantity > 0 ? [`${item.childQuantity} de 8 a 10 años con tarifa infantil`] : [];
+  const quantity = item.quantity + (item.kind === "TOUR4X4" ? " vehículo(s)" : " persona(s)");
+  return [item.name, travel, quantity, ...childRates, options].filter(Boolean).join(" · ");
 }
 function buildEmail(order, settings, companyCopy) {
   if (!settings.email?.sender || !settings.email?.company) throw new Error("EMAIL_NOT_CONFIGURED");

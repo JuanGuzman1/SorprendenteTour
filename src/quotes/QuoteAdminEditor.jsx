@@ -39,6 +39,6 @@ export default function QuoteAdminEditor({ adminToken, onCreated }) {
       <button type="submit" className="button button-primary" disabled={busy || !items.length}>{busy ? "Generando cotización…" : "Generar PDF personalizado y enviar"}</button>
     </fieldset>
     {error && <p className="quote-error" role="alert">{error}</p>}
-    {result && <div className="quote-result"><p>Cotización {result.id} generada. {result.emailStatus === "DISABLED" ? "Demostración sin envío de correos." : result.emailStatus === "SENT" ? "Correos enviados al cliente y a la empresa." : "Correo pendiente; puedes reintentarlo desde el historial."}</p><button type="button" className="button button-outline" onClick={() => downloadQuote(result).catch(error => setError(error.message))}>Descargar cotización personalizada</button></div>}
+    {result && <div className="quote-result"><p>Cotización {result.id} generada. {result.emailStatus === "DISABLED" ? "" : result.emailStatus === "SENT" ? "Correos enviados al cliente y a la empresa." : "El envío del correo está pendiente. Puedes reintentarlo desde el historial."}</p><button type="button" className="button button-outline" onClick={() => downloadQuote(result).catch(error => setError(error.message))}>Descargar cotización personalizada</button></div>}
   </form>;
 }

@@ -84,6 +84,27 @@ test("Travesía del Café counts free children toward capacity and requires two 
     await assert.rejects(priceItems([{ ...selection, ...changes }], f.catalog), /INVALID_CART/);
   }
 });
+test("the new tours use published totals and apply Valles transfers consistently", async () => {
+  const catalog = { get() { throw new Error("Published rates should not query DynamoDB"); } };
+  const departure = "ciudad-valles";
+  const [rafting, sunrise, olla, birds] = await priceItems([
+    { productId: "rafting-rio-tampaon", kind: "TOUR", departure, quantity: 5, meal: true },
+    { productId: "amanecer-de-nubes", kind: "TOUR", departure, quantity: 2, meal: false },
+    { productId: "olla-de-la-luz", kind: "TOUR", departure, quantity: 2, meal: false },
+    { productId: "tour-sotano-de-las-golondrinas", kind: "TOUR", departure, quantity: 4, childQuantity: 1, freeChildQuantity: 1, meal: false },
+  ], catalog);
+  assert.equal(rafting.lineTotalCents, 975000);
+  assert.equal(rafting.meal, true);
+  assert.match(rafting.travelNote, /Xilitla o Ciudad Valles/);
+  assert.equal(sunrise.lineTotalCents, 340000);
+  assert.equal(olla.lineTotalCents, 360000);
+  assert.equal(birds.lineTotalCents, 225000);
+  assert.deepEqual(birds.rates.map(({ quantity, cents }) => [quantity, cents]), [[2, 90000], [1, 45000], [1, 0]]);
+  [sunrise, olla, birds].forEach(item => assert.match(item.travelNote, /Ciudad Valles se cotiza aparte/));
+  for (const item of [{ ...rafting, quantity: 4 }, { ...rafting, meal: false }, { ...olla, childQuantity: 1 }, { ...birds, freeChildQuantity: 3 }]) {
+    await assert.rejects(priceItems([item], catalog), /INVALID_CART/);
+  }
+});
 test("4x4 uses the selected vehicle rate per unit",async()=>{
   const f=fixture();const [item]=await priceItems([{kind:"TOUR4X4",productId:"vehicle-1",departure:"xilitla",quantity:2,meal:false,vehicle:"rzr900"}],f.catalog);
   assert.equal(item.lineTotalCents,500000);assert.equal(item.vehicleLabel,"RZR 900");

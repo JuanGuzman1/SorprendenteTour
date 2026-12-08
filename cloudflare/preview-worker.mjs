@@ -1,6 +1,6 @@
 import routes from "../build-preview/route-manifest.json" with { type: "json" };
 
-const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://img.youtube.com; font-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+const csp = `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://img.youtube.com; font-src 'self' data:; connect-src 'self' ${routes.catalogOrigin}; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`;
 function decorate(response) {
   const result = new Response(response.body, response);
   result.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
@@ -12,7 +12,7 @@ function decorate(response) {
 }
 export default {
   async fetch(request, env) {
-    if (!["GET", "HEAD"].includes(request.method)) return decorate(new Response("Vista previa de solo demostración.", { status: 405, headers: { Allow: "GET, HEAD" } }));
+    if (!["GET", "HEAD"].includes(request.method)) return decorate(new Response("Método no permitido.", { status: 405, headers: { Allow: "GET, HEAD" } }));
     const url = new URL(request.url);
     let pathname;
     try { pathname = decodeURIComponent(url.pathname); } catch { return decorate(new Response("Bad request", { status: 400 })); }

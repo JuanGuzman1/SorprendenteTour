@@ -40,7 +40,7 @@ URL de revisión: https://sorprendente-tour-revision-20261204.dev-sa.workers.dev
 
 `npm run build:preview` genera `build-preview` con `REACT_APP_PREVIEW=true`; no sustituye el directorio `build` de producción. `npm run deploy:preview` compila esa versión y publica exclusivamente el Worker definido en `wrangler.preview.jsonc`, sin rutas de dominio personalizadas ni cambios en AWS. Requiere una sesión de Wrangler autorizada en Cloudflare.
 
-La vista previa muestra un aviso de demostración y usa tarifas ilustrativas. El cotizador, carrito, pedido y formulario funcionan con datos en la pestaña del navegador, sin llamadas a la API de AWS, PayPal, SES o WhatsApp Business. El paso final permite confirmar un pedido de prueba sin cobro. Los correos y avisos de compra no se envían. Se omiten Analytics/Ads y los mapas de código; `robots.txt`, metadatos y `X-Robots-Tag` desaconsejan la indexación. Una política CSP limita las conexiones del navegador al mismo origen.
+El Worker consulta las tarifas del catálogo de AWS configurado en `src/aws-exports.js`. Gruta de Xilo y Travesía del Café usan sus tarifas publicadas. Los cotizadores y el carrito preparan solicitudes para WhatsApp. El formulario en línea, PayPal, las cotizaciones PDF y el acceso administrativo se sirven con la compilación de producción y requieren sus servicios de AWS. El Worker excluye Analytics/Ads, los mapas de código y la indexación. Su política CSP permite conexiones al mismo origen y al origen exacto del catálogo.
 
 Para actualizar la URL de revisión, repetir `npm run deploy:preview`. El frontend de producción se sigue compilando con `npm run build`, sin activar `REACT_APP_PREVIEW`.
 
@@ -106,7 +106,7 @@ El mismo PDF almacenado se descarga y se adjunta a dos correos independientes me
 
 Antes de activar en AWS: sincronizar los módulos con `npm run sync:quotes`; revisar `QuoteUserPoolId` y `QuoteClientId` en el template de CapturePayment para el entorno; desplegar esquema y función actualizados; completar la configuración SES del secreto de checkout con remitente verificado y acceso de producción cuando corresponda. El stack crea el grupo `QuotationAdmins`; asignar únicamente a los usuarios del personal desde Cognito. No se crearon usuarios ni se cambiaron permisos de producción durante esta implementación.
 
-`npm run test:quotes` comprueba precios, vigencia, descuentos, permisos, identidad Cognito, PDF adjunto y reintentos. La plantilla PDF y validación se comparten entre la demostración y el backend mediante `scripts/sync-quote-shared.cjs`; el prebuild las sincroniza. La vista previa de Cloudflare permite probar descargas e historial de demostración en la pestaña, sin correos ni datos reales.
+`npm run test:quotes` comprueba precios, vigencia, descuentos, permisos, identidad Cognito, PDF adjunto y reintentos. El prebuild sincroniza la plantilla PDF y la validación con el backend mediante `scripts/sync-quote-shared.cjs`. El 7 de diciembre de 2026, la API configurada admitía la lectura del catálogo y aún carecía de las operaciones de pedidos y cotizaciones. Despliega el esquema y los recursos de AWS antes de activar esos flujos en el dominio.
 
 Referencias: [verificación de Cognito](https://github.com/awslabs/aws-jwt-verify), [adjuntos en SES](https://docs.aws.amazon.com/ses/latest/dg/attachments.html).
 
@@ -128,7 +128,7 @@ WhatsApp automático queda deshabilitado porque la empresa todavía no tiene Bus
 
 Estos cambios requieren despliegue de backend y configuración de servicios; las pruebas locales usan dobles de API, SES, Meta y PayPal.
 
-1. Usar una versión de Amplify CLI compatible con los feature flags existentes. Ejecutar amplify api gql-compile y revisar los cambios antes de amplify push. No se ejecutó amplify push en esta tarea.
+1. Compilar el esquema con `npx --yes --package=@aws-amplify/cli@14.6.0 -- amplify api gql-compile` y revisar los cambios antes de `amplify push`. La versión 14.6.0 compiló el esquema local con las operaciones nuevas.
 2. Revisar CatalogApiId en el template de CapturePayment: identifica la API existente cuyas tablas contienen las tarifas. Cambiarlo para otro entorno/API. Las tablas se resuelven como Tour-APIID-env, Bundle-APIID-env y Tour4x4-APIID-env.
 3. Tras crear los recursos, localizar CheckoutSettingsSecretArn en los outputs del stack CapturePayment. Completar ese secreto en AWS Secrets Manager con la estructura de checkout-settings.example.json. No poner secretos en variables REACT_APP ni subirlos a Git.
 4. Configurar paypal.clientId, paypal.secret y paypal.baseUrl, empezando en https://api-m.sandbox.paypal.com. El frontend obtiene únicamente el client ID público del pedido preparado; no depende de un ID fijo de producción.

@@ -34,8 +34,8 @@ export default function Contact() {
         input: Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value.trim()]))
       }));
       if (!response.data?.createContactForm || response.errors?.length) throw new Error("No se pudo enviar");
-      toast.success(isPreview ? "Formulario de prueba completado, sin envío." : "Mensaje enviado. Nos pondremos en contacto contigo.");
-      setStatus(isPreview ? "Formulario probado. No se envió ningún mensaje." : "Mensaje enviado. Gracias por escribirnos.");
+      toast.success("Mensaje enviado. Nos pondremos en contacto contigo.");
+      setStatus("Mensaje enviado. Gracias por escribirnos.");
       setFields(initial);
     } catch {
       setStatus("No pudimos enviar tu mensaje. Intenta de nuevo o contáctanos por WhatsApp.");
@@ -51,7 +51,7 @@ export default function Contact() {
         <p>Cuéntanos cuándo viajas, desde dónde sales y cuántas personas vienen contigo.</p>
       </div>
     </header>
-    <section className="content-width section-space contact-grid">
+    <section className={`content-width section-space${isPreview ? "" : " contact-grid"}`}>
       <div className="contact-details">
         <h2>Hablemos de tu viaje</h2>
         <p>Consulta nuestros tours, paquetes con hotel y recorridos 4x4. Te ayudamos a elegir y confirmar disponibilidad.</p>
@@ -66,7 +66,7 @@ export default function Contact() {
         <p><a href="https://www.google.com/maps/search/?api=1&query=Miguel+Hidalgo+203+Xilitla+San+Luis+Potosi" target="_blank" rel="noopener noreferrer">Ver ubicación en el mapa ↗</a></p>
         <WhatsAppLink placement="contacto">Escribir por WhatsApp</WhatsAppLink>
       </div>
-      <form className="contact-form" onSubmit={submit} aria-busy={sending}>
+      {!isPreview && <form className="contact-form" onSubmit={submit} aria-busy={sending}>
         <h2>Envíanos un mensaje</h2>
         <label>
           Nombre
@@ -97,7 +97,7 @@ export default function Contact() {
         </label>
         <button className="button button-primary" type="submit" disabled={sending}>{sending ? "Enviando…" : "Enviar mensaje"}</button>
         <p role="status" aria-live="polite">{status}</p>
-      </form>
+      </form>}
     </section>
   </div>;
 }

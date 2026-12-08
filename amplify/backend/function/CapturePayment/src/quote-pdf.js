@@ -70,7 +70,6 @@ async function renderQuotePdf(quote, logoBytes) {
     y -= compact ? 2 : 3;
   }
   newPage(true);
-  if (quote.demo) paragraph("DEMOSTRACIÓN - Tarifas de ejemplo. Sin envío de correos ni reserva.", 8);
   heading("Cliente y viaje");
   const d = quote.details, c = quote.contact;
   const group = d.adults + " adulto(s)" + (d.childrenAges.length ? "; " + d.childrenAges.length + " menor(es), edades: " + d.childrenAges.join(", ") : "; sin menores");

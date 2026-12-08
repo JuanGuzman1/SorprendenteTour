@@ -16,7 +16,11 @@ for(const route of publicPaths) {
  assert.ok(!titles.has(title),"Duplicate title: " + route);titles.add(title);
  for(const match of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)){
   const target=match[1].split(/[?#]/)[0];
-  if(target.startsWith("/")) assert.ok(publicPaths.includes(target)||privatePaths.includes(target),"Broken internal link "+target+" on "+route);
+  if(!target.startsWith("/")) continue;
+  const photoDirectory = path.join(build, "assets", "images");
+  const photo = path.resolve(build, "." + target);
+  const isPhoto = target.startsWith("/assets/images/") && photo.startsWith(photoDirectory + path.sep) && fs.statSync(photo, { throwIfNoEntry: false })?.isFile();
+  assert.ok(publicPaths.includes(target) || privatePaths.includes(target) || isPhoto, "Broken internal link "+target+" on "+route);
  }
  for(const match of html.matchAll(/<img\b[^>]*src="([^"]+)"/g)){
   const src=match[1];

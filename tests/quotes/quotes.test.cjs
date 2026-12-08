@@ -121,6 +121,22 @@ test("Travesía del Café quotes verify the free age band and render the correct
   assert.deepEqual(document.items[0].rates.map(rate => rate.cents), [90000, 0]);
   await PDFDocument.load(Buffer.from(response.pdfBase64, "base64"));
 });
+test("public quotes verify adventure minimum ages and independent child rates", async () => {
+  const f = fixture();
+  const [selection] = f.input.items;
+  f.input.items = [{ ...selection, productId: "olla-de-la-luz", quantity: 3, meal: false }];
+  f.input.detailsJson = JSON.stringify({ ...f.details, childrenAges: [7] });
+  await assert.rejects(f.invoke("createGuestQuote", { input: f.input }), /desde los 8 años/);
+  f.input.items = [{ ...selection, productId: "tour-sotano-de-las-golondrinas", quantity: 4, childQuantity: 1, freeChildQuantity: 1, meal: false }];
+  for (const childrenAges of [[2, 4], [3, 8], [7, 8]]) {
+    f.input.detailsJson = JSON.stringify({ ...f.details, childrenAges });
+    await assert.rejects(f.invoke("createGuestQuote", { input: f.input }), /INVALID_QUOTE/);
+  }
+  f.input.detailsJson = JSON.stringify({ ...f.details, childrenAges: [3, 7] });
+  const response = await f.invoke("createGuestQuote", { input: f.input });
+  assert.equal(JSON.parse(response.documentJson).totalCents, 225000);
+  await PDFDocument.load(Buffer.from(response.pdfBase64, "base64"));
+});
 
 test("throttled public requests cannot create a PDF or send email", async () => {
   const f = fixture(); f.store.throttle = async () => { throw Error("QUOTE_RATE_LIMIT"); };

@@ -1,6 +1,7 @@
 import { WhatsAppLink } from "../booking/BookingIntro";
 import React from "react";
 import { Link } from "react-router-dom";
+import { isPreview } from "../../utils/previewMode";
 export default function Footer() {
   return <footer className="site-footer">
     <div className="content-width footer-grid">
@@ -21,7 +22,7 @@ export default function Footer() {
         <Link to="/nosotros">Nuestro equipo</Link>
         <Link to="/contacto">Contacto</Link>
         <Link to="/terminos-y-condiciones">Términos y condiciones</Link>
-        <Link to="/admin/cotizaciones">Acceso administrativo</Link>
+        {!isPreview && <Link to="/admin/cotizaciones">Acceso administrativo</Link>}
       </nav>
       <div>
         <h2>Contacto directo</h2>

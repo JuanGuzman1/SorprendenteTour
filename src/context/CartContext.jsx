@@ -1,7 +1,8 @@
 import React, { createContext, useState, useMemo, useContext, useEffect } from "react";
+import { isPreview } from "../utils/previewMode";
 
 const CartContext = createContext({});
-const CART_KEY = "sorprendente-cart-v2";
+const CART_KEY = isPreview ? "sorprendente-review-cart-v1" : "sorprendente-cart-v2";
 export function newCartItemId() {
   return typeof window !== "undefined" && window.crypto?.randomUUID
     ? window.crypto.randomUUID()

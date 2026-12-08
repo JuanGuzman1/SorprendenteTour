@@ -8,13 +8,14 @@ export default function ShopListItem({ item, index, readOnly = false }) {
   const vehicle = item.kind === "TOUR4X4" || Boolean(item.numUnits);
   const quantity = item.quantity || item.numPeople || item.numUnits;
   const cents = item.lineTotalCents ?? Math.round(item.price * 100);
+  const childRates = childRateDescription(item);
   return (
     <article className="checkout-line-item">
       <div className="checkout-item-details">
         <h3>{item.name}</h3>
         <p>{quantity} {vehicle ? (quantity === 1 ? "vehículo" : "vehículos") : "personas"}</p>
         {item.travelNote ? <p>{item.travelNote}</p> : item.departure && <p>Salida desde {item.departure === "xilitla" ? "Xilitla" : "Ciudad Valles"}</p>}
-        {item.childQuantity > 0 && <p>{childRateDescription(item)}</p>}
+        {childRates && <p>{childRates}</p>}
         {item.vehicleLabel && <p>{item.vehicleLabel}</p>}
         {!vehicle && <p>{item.meal || item.breakfast === "si" ? "Alimentos incluidos en la opción elegida" : "Sin alimentos adicionales"}</p>}
       </div>
