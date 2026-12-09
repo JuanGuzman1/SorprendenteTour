@@ -1,4 +1,4 @@
-import { API } from "./apiClient";
+import { checkoutAPI } from "./apiClient";
 import { prepareGuestOrder, completeGuestOrder, guestOrderStatus } from "../graphql/guestCheckout";
 import { vehicles } from "../quotes/services";
 
@@ -20,7 +20,7 @@ const errors = {
 };
 async function request(query, input, field) {
   try {
-    const response = await API.graphql({ query, variables: { input }, authMode: "API_KEY" });
+    const response = await checkoutAPI.graphql({ query, variables: { input }, authMode: "API_KEY" });
     if (response.errors?.length || !response.data?.[field]) throw response;
     return response.data[field];
   } catch (original) {

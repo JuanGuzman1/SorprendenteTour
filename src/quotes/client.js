@@ -1,4 +1,4 @@
-import { API } from "../utils/apiClient";
+import { checkoutAPI } from "../utils/apiClient";
 import * as operations from "../graphql/quotes";
 import { cartInput } from "../utils/guestCheckout";
 export function quotationToken() {
@@ -14,7 +14,7 @@ export function quoteContact(value) {
 export const quoteItems = cartInput;
 export async function quoteRequest(field, variables) {
   try {
-    const response = await API.graphql({ query: operations[field], variables, authMode: "API_KEY" });
+    const response = await checkoutAPI.graphql({ query: operations[field], variables, authMode: "API_KEY" });
     if (response.errors?.length || !response.data?.[field]) throw response;
     return response.data[field];
   } catch (error) {

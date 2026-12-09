@@ -245,7 +245,7 @@
       "UpdateReplacePolicy": "Retain",
       "Properties": {
         "Description": "Private checkout and notification settings for Sorprendente Tour. Configure after first deployment.",
-        "SecretString": "{\"paypal\":{\"clientId\":\"\",\"secret\":\"\",\"baseUrl\":\"https://api-m.sandbox.paypal.com\"},\"email\":{\"sender\":\"\",\"company\":\"sorprendentetour@gmail.com\"},\"whatsapp\":{\"enabled\":false,\"recipient\":\"524441890212\",\"phoneNumberId\":\"\",\"accessToken\":\"\",\"apiVersion\":\"\",\"templateName\":\"pedido_recibido\",\"language\":\"es_MX\"}}"
+        "SecretString": "{\"paypal\":{\"clientId\":\"\",\"secret\":\"\",\"baseUrl\":\"https://api-m.sandbox.paypal.com\"},\"email\":{\"sender\":\"info@sorprendentetour.com\",\"company\":\"info@sorprendentetour.com\"},\"whatsapp\":{\"enabled\":false,\"recipient\":\"524441890212\",\"phoneNumberId\":\"\",\"accessToken\":\"\",\"apiVersion\":\"\",\"templateName\":\"pedido_recibido\",\"language\":\"es_MX\"}}"
       }
     },
     "CheckoutPolicy": {

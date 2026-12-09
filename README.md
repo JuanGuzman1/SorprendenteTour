@@ -48,6 +48,8 @@ Para actualizar la URL de revisión, repetir `npm run deploy:preview`. El fronte
 
 Publica **todo el directorio `build`**, incluyendo los directorios de rutas, `sitemap.xml`, `robots.txt`, `client.html` y `404.html`.
 
+Para HostGator, ejecuta `npm run build` seguido de `npm run package:hostgator` en Windows. El ZIP `tmp/sorprendente-tour-hostgator.zip` ya coloca `index.html`, los recursos y `.htaccess` en la raíz del archivo. En cPanel, abre **Domains** para confirmar el directorio raíz del dominio y respalda el contenido actual. Sube y extrae el ZIP desde **File Manager** en ese directorio. Si el `.htaccess` actual contiene reglas de cPanel o de otro servicio, consérvalas y sustituye solo las reglas de rutas de la aplicación. Apache sirve las fichas prerenderizadas, el carrito y el 404 con el estado correcto. [File Manager de HostGator](https://www.hostgator.com/help/article/file-manager-getting-started)
+
 Para Amplify Hosting, el build genera `build/amplify-redirects.json` con la propuesta de reglas. Deben aplicarse en la configuración de **Rewrites and redirects** del hosting, sustituyendo la regla universal que enviaba cualquier URL a `index.html`. El archivo por sí mismo no modifica la consola de AWS.
 
 Las reglas propuestas:
@@ -128,15 +130,29 @@ WhatsApp automático queda deshabilitado porque la empresa todavía no tiene Bus
 
 Estos cambios requieren despliegue de backend y configuración de servicios; las pruebas locales usan dobles de API, SES, Meta y PayPal.
 
+El lanzamiento en paralelo usa el stack `sorprendente-tour-checkout-staging` en `us-east-1`. Su API de AppSync recibe pedidos y cotizaciones, y sus funciones consultan el catálogo existente. La web actual conserva su API de catálogo y sus operaciones históricas. `node scripts/build-parallel-checkout.cjs` genera la plantilla raíz y las plantillas de las dos funciones para ese despliegue.
+
+Para compilar el frontend nuevo con este stack, configura `REACT_APP_CHECKOUT_GRAPHQL_URL` con el output `CheckoutGraphqlUrl` y `REACT_APP_CHECKOUT_API_KEY` con la clave de la API de checkout. Esos dos valores son públicos en el frontend. `src/aws-exports.js` sigue apuntando al catálogo y a Cognito. El output `CheckoutSettingsSecretArn` del stack paralelo identifica el secreto privado donde se configuran PayPal y SES.
+
 1. Compilar el esquema con `npx --yes --package=@aws-amplify/cli@14.6.0 -- amplify api gql-compile` y revisar los cambios antes de `amplify push`. La versión 14.6.0 compiló el esquema local con las operaciones nuevas.
 2. Revisar CatalogApiId en el template de CapturePayment: identifica la API existente cuyas tablas contienen las tarifas. Cambiarlo para otro entorno/API. Las tablas se resuelven como Tour-APIID-env, Bundle-APIID-env y Tour4x4-APIID-env.
 3. Tras crear los recursos, localizar CheckoutSettingsSecretArn en los outputs del stack CapturePayment. Completar ese secreto en AWS Secrets Manager con la estructura de checkout-settings.example.json. No poner secretos en variables REACT_APP ni subirlos a Git.
 4. Configurar paypal.clientId, paypal.secret y paypal.baseUrl, empezando en https://api-m.sandbox.paypal.com. El frontend obtiene únicamente el client ID público del pedido preparado; no depende de un ID fijo de producción.
-5. Configurar email.sender con una identidad SES verificada en la misma región y email.company con el correo de la empresa. El valor inicial de empresa es sorprendentetour@gmail.com. Solicitar acceso de producción de SES para enviar a clientes no verificados si la cuenta sigue en sandbox. No se preparan pagos si faltan los campos de correo esenciales.
+5. Configurar `email.sender` y `email.company` en el secreto según el apartado siguiente. El ejemplo usa `info@sorprendentetour.com` para el remitente y la copia de la empresa.
 6. Probar un pedido con PayPal sandbox: aprobación, cancelación, error, reintento y recepción de ambos correos. No se enviaron mensajes ni cobros reales durante las pruebas locales.
 7. Publicar frontend y backend actualizado y aplicar las reglas de hosting generadas. El frontend nuevo necesita prepareGuestOrder, completeGuestOrder y guestOrderStatus.
 
 Para validar la estructura de un archivo privado, partir del ejemplo, guardarlo como checkout-settings.local.json (ignorado por Git) y ejecutar npm run check:checkout-config -- checkout-settings.local.json. Solo se muestran nombres de campos faltantes.
+
+### Envío desde info@sorprendentetour.com
+
+1. En Amazon SES, selecciona la región de las funciones de Amplify. El proyecto apunta actualmente a `us-east-1`. Crea la identidad de dominio `sorprendentetour.com` con Easy DKIM de 2048 bits.
+2. En HostGator, abre cPanel → Zone Editor → Manage para el dominio y agrega los tres CNAME que genera SES. Conserva el MX del dominio que entrega correo a HostGator. Espera a que SES muestre la identidad verificada y DKIM correcto. [Identidades de SES](https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html) · [Editor DNS de HostGator](https://www.hostgator.com/help/article/how-to-change-dns-zones-mx-cname-and-a-records)
+3. Si la región sigue en sandbox, solicita acceso de producción en el panel de SES con tipo `Transactional` y el sitio `https://www.sorprendentetour.com`. Describe las confirmaciones de pedidos y los PDFs solicitados por los clientes, así como el proceso real de gestión de rebotes y quejas. Mientras se aprueba, usa destinatarios verificados para las pruebas. [Acceso de producción de SES](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html)
+4. En CloudFormation, abre los outputs de `sorprendente-tour-checkout-staging` para el despliegue paralelo y copia `CheckoutSettingsSecretArn`. Si el checkout se publicó dentro del backend de Amplify, el mismo output está en el stack anidado de `CapturePayment`. Abre el secreto en AWS Secrets Manager y edita su valor JSON. Usa `info@sorprendentetour.com` en `email.sender` y en `email.company` para que la copia interna llegue al mismo buzón. Las funciones usan SES mediante sus roles IAM. [Editar un secreto](https://docs.aws.amazon.com/secretsmanager/latest/userguide/manage_update-secret-value.html)
+5. Genera una cotización con un correo que controles y comprueba las dos copias y el PDF. Comprueba después la notificación de compra con PayPal Sandbox. Para activar cobros reales, cambia juntos `paypal.clientId`, `paypal.secret` y `paypal.baseUrl` a las credenciales Live y `https://api-m.paypal.com`. [Paso a producción de PayPal](https://developer.paypal.com/api/rest/production/)
+
+El formulario general de contacto usa `SES_EMAIL` en la función `contactformsubmitter`. Para migrarlo al mismo remitente, verifica la variable y el permiso `ses:SendEmail` de esa función en el entorno de destino.
 
 ### Activar WhatsApp cuando la empresa tenga Business API
 

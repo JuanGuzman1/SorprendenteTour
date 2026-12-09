@@ -32,6 +32,7 @@
     "postbuild": "node scripts/prerender.cjs && node scripts/verify-build.cjs",
     "preview": "node scripts/serve.cjs",
     "verify:build": "node scripts/verify-build.cjs",
+    "package:hostgator": "node scripts/package-hostgator.cjs",
     "test:checkout": "node --test tests/checkout/*.test.cjs",
     "check:checkout-config": "node scripts/check-checkout-config.cjs",
     "build:preview": "node scripts/build-cloudflare-preview.cjs",

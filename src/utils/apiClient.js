@@ -10,3 +10,19 @@ export const API = isPreview ? {
     return amplifyAPI.graphql({ ...options, authMode: "API_KEY" });
   }
 } : amplifyAPI;
+
+export const checkoutAPI = {
+  async graphql(options) {
+    const endpoint = process.env.REACT_APP_CHECKOUT_GRAPHQL_URL;
+    const apiKey = process.env.REACT_APP_CHECKOUT_API_KEY;
+    if (isPreview || (!endpoint && !apiKey)) return API.graphql(options);
+    if (!endpoint || !apiKey) throw new Error("Configuración de checkout incompleta.");
+    const { query, variables } = options;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": apiKey },
+      body: JSON.stringify({ query, variables }),
+    });
+    return response.json();
+  },
+};

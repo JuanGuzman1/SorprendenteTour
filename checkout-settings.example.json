@@ -5,8 +5,8 @@
     "baseUrl": "https://api-m.sandbox.paypal.com"
   },
   "email": {
-    "sender": "",
-    "company": "sorprendentetour@gmail.com"
+    "sender": "info@sorprendentetour.com",
+    "company": "info@sorprendentetour.com"
   },
   "whatsapp": {
     "enabled": false,
