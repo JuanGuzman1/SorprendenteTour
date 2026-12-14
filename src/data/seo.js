@@ -17,7 +17,7 @@ const pages = {
   "/galeria/hoteles/xilitla": ["Hoteles en Xilitla", "Conoce fotografías y opciones de hospedaje en Xilitla para tu viaje a la Huasteca Potosina. Consulta disponibilidad con nuestro equipo."],
   "/galeria/hoteles/ciudad-valles": ["Hoteles en Ciudad Valles", "Conoce fotografías y opciones de hotel en Ciudad Valles para tu paquete con recorridos en la Huasteca Potosina."]
 };
-export const privatePaths = isPreview ? ["/checkout"] : ["/checkout", "/admin", "/admin/cotizaciones"];
+export const privatePaths = ["/checkout"];
 export const legacyRedirects = { "/login": "/checkout", "/confirmar-registro": "/checkout", "/reservaciones": "/checkout" };
 export const publicPaths = [...Object.keys(pages), ...Object.keys(cities).flatMap(city => ["/tours/" + city, "/paquetes/" + city, ...tours.map(tour => "/tours/" + city + "/" + tour.slug)]), ...routes4x4.map(tour => "/tours4x4/" + tour.slug), ...guides.map(guide => "/guias/" + guide.slug)];
 export function pageMeta(pathname) {
@@ -33,11 +33,7 @@ export function pageMeta(pathname) {
   if (experience?.type === "paquete") info = [experience.name + " en la Huasteca Potosina", "Elige noches, recorridos y hotel desde " + experience.city + ". Consulta ocupación, alimentos, traslados y disponibilidad para las fechas de tu viaje."];
   if (guide) info = [guide.title, guide.description];
   const isPublic = publicPaths.includes(path);
-  if (!info) info = privatePaths.includes(path) ? [{
-    "/checkout": "Carrito de compras",
-    "/admin": "Administración",
-    "/admin/cotizaciones": "Administración de cotizaciones",
-  }[path], isPreview ? "Comparte tu selección con Sorprendente Tour para coordinar tu recorrido." : "Completa tu compra con correo y celular. Confirma tus recorridos con Sorprendente Tour sin crear una cuenta."] : ["Página no encontrada", "La página que buscas no está disponible. Explora nuestros tours o vuelve al inicio."];
+  if (!info) info = path === "/checkout" ? ["Carrito de compras", isPreview ? "Comparte tu selección con Sorprendente Tour para coordinar tu recorrido." : "Completa tu compra con correo y celular. Confirma tus recorridos con Sorprendente Tour sin crear una cuenta."] : ["Página no encontrada", "La página que buscas no está disponible. Explora nuestros tours o vuelve al inicio."];
   return {
     title: info[0] + " | Sorprendente Tour",
     description: info[1],

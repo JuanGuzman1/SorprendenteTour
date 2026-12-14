@@ -1,8 +1,8 @@
 import { checkoutAPI } from "./apiClient";
 import { prepareGuestOrder, completeGuestOrder, guestOrderStatus } from "../graphql/guestCheckout";
-import { vehicles } from "../quotes/services";
 
 const SESSION_KEY = "sorprendente-guest-checkout-v1";
+const vehicles = { quad: "Cuatrimoto", u2p: "Unidad para 2 personas", rzr900: "RZR 900", maverickX3: "Maverick X3", defender: "Defender" };
 export const companyWhatsApp = "524441890212";
 export const formatMoney = cents => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(cents / 100);
 const errors = {

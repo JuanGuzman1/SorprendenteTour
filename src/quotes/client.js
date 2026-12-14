@@ -20,7 +20,6 @@ export async function quoteRequest(field, variables) {
   } catch (error) {
     const detail = error?.errors?.map(error => error.message).join(" ") || error.message || "";
     if (detail.includes("INVALID_QUOTE:") || detail.includes("INVALID_CONTACT:")) throw new Error(detail.split(/INVALID_QUOTE:|INVALID_CONTACT:/).pop().slice(0, 250));
-    if (/UNAUTHORIZED|Unauthorized|ADMIN_REQUIRED/.test(detail)) throw new Error("Tu sesión administrativa venció o no tiene permisos. Vuelve a ingresar.");
     if (detail.includes("QUOTE_RATE_LIMIT")) throw new Error("Ya generaste varias cotizaciones. Espera un momento antes de solicitar otra.");
     throw new Error("No pudimos completar la cotización. Conserva tus datos e inténtalo de nuevo.");
   }
@@ -38,9 +37,9 @@ export async function downloadQuote(result) {
   document.body.appendChild(link); link.click(); link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-export const emptyQuoteDetails = () => ({ startDate: "", endDate: "", adults: 2, childrenAgesText: "", pickup: "", pickupTime: "", returnPlace: "", returnTime: "", hotel: "", rooms: "", notes: "", included: "", excluded: "", paymentMethod: "", paymentDeadline: "", cancellations: "", deposit: "" });
-export function detailsInput(value, quantity, vehicle, admin = false) {
+export const emptyQuoteDetails = () => ({ startDate: "", endDate: "", adults: 2, childrenAgesText: "", pickup: "", hotel: "", rooms: "", notes: "" });
+export function detailsInput(value, quantity, vehicle) {
   const ages = value.childrenAgesText.trim() ? value.childrenAgesText.split(",").map(age => Number(age.trim())) : [];
   if (ages.some(age => !Number.isInteger(age) || age < 0 || age > 17) || value.childrenAgesText.split(",").some(part => value.childrenAgesText.trim() && !part.trim())) throw new Error("Indica edades de 0 a 17 separadas por comas.");
-  return JSON.stringify({ ...value, endDate: value.endDate || value.startDate, childrenAges: ages, adults: admin || vehicle ? Number(value.adults) : quantity - ages.length, depositCents: admin && value.deposit !== "" ? Math.round(Number(value.deposit) * 100) : null });
+  return JSON.stringify({ ...value, endDate: value.endDate || value.startDate, childrenAges: ages, adults: vehicle ? Number(value.adults) : quantity - ages.length });
 }

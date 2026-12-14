@@ -2,6 +2,7 @@ import "./App.scss";
 import Footer from "./components/footer/Footer";
 import Navbar from "./components/navbar/Navbar";
 import Whatsapp from "./components/Whatsapp/Whatsapp";
+import FloatingSocialLinks from "./components/SocialLinks/SocialLinks";
 import PageMotion from "./components/motion/PageMotion";
 import CartContextProvider from "./context/CartContext";
 import Router from "./router/Router";
@@ -19,7 +20,10 @@ export default function App() {
         <RouteMetadata />
         <PageMotion><Router /></PageMotion>
       </main>
-      <Whatsapp />
+      <div className="floating-contact">
+        <FloatingSocialLinks />
+        <Whatsapp />
+      </div>
       <Footer />
     </CartContextProvider>
   </>;

@@ -6,7 +6,7 @@ import PriceCard4x4 from "./components/PriceCard4x4/PriceCard4x4";
 import CartContextProvider, { useCartContext } from "./context/CartContext";
 import Navbar from "./components/navbar/Navbar";
 import Contact from "./pages/Contact/contact";
-import { pageMeta, publicPaths } from "./data/seo";
+import { pageMeta, privatePaths, publicPaths } from "./data/seo";
 import { getExperience } from "./data/catalog";
 import { trackWhatsApp, whatsappUrl } from "./utils/analytics";
 import { API } from "aws-amplify";
@@ -22,6 +22,9 @@ test("public routes have unique canonicals and private or unknown routes are noi
   expect(new Set(publicPaths.map(path => pageMeta(path).canonical)).size).toBe(publicPaths.length);
   for (const route of publicPaths) { expect(pageMeta(route).robots).toBe("index,follow"); expect(pageMeta(route).description.length).toBeGreaterThan(60); }
   expect(pageMeta("/checkout").robots).toBe("noindex,follow");
+  expect(privatePaths).toEqual(["/checkout"]);
+  expect(pageMeta("/admin").title).toContain("Página no encontrada");
+  expect(pageMeta("/admin/cotizaciones").title).toContain("Página no encontrada");
   expect(pageMeta("/tours/no-existe/acamayas").robots).toBe("noindex,follow");
   expect(pageMeta("/tours/ciudad-valles/acamayas").title).toContain("Cascadas del Meco y El Salto");
 });

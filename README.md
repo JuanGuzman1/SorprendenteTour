@@ -94,13 +94,13 @@ Las mediciones locales de rendimiento no equivalen al percentil 75 de usuarios r
 
 Medición de laboratorio del 1 de diciembre de 2026: portada en Chrome headless a 390 × 844 px, localhost, sin limitación de CPU/red y con terceros bloqueados: LCP 592 ms y CLS 0. Es una muestra local sin comparación previa; no representa rendimiento de usuarios reales ni mide INP.
 
-## Cotizaciones PDF y administración
+## Cotizaciones PDF
 
 Cada cotizador de tours, paquetes y vehículos permite generar un PDF siguiendo la estructura del formato de cotización proporcionado: folio, emisión, vigencia, cliente y viaje, servicios, total, anticipo, inclusiones y condiciones. Reutiliza recorrido, ciudad, personas/unidades, vehículo, alimentos y tarifa seleccionados. Solicita nombre, correo, celular, fechas, punto de salida y edades de menores; los paquetes permiten indicar hospedaje y habitaciones. Los datos operativos sin confirmar no se inventan.
 
 La vigencia es de cinco días exactos desde la emisión en servidor. Reenviar o descargar conserva el folio, los importes, el PDF y la fecha originales. La cotización pública no acepta descuentos ni servicios con precio libre y su PDF no muestra descuento. Se recalculan las tarifas con las mismas tablas del checkout. Una cotización no confirma disponibilidad, reserva ni pago.
 
-El módulo `/admin/cotizaciones` incluye acceso del personal, cotizaciones con varios tours, fechas por recorrido, tarifas automáticas, servicios adicionales, descuento por porcentaje o monto, anticipo, condiciones e historial paginado con descarga y reintento de correo. No utiliza el campo histórico `User.role` como autorización: el backend verifica firma, emisor, app client, vencimiento y grupo `QuotationAdmins` de un ID token de Cognito usando `aws-jwt-verify`. No existe registro público de administradores. El token se transmite por HTTPS en los argumentos administrativos, nunca en enlaces ni dentro del PDF o registro de la cotización; no habilitar logs que capturen argumentos completos.
+Las operaciones de cotizaciones personalizadas e historial permanecen en la API para un sistema administrativo separado. El backend verifica firma, emisor, app client, vencimiento y grupo `QuotationAdmins` de un ID token de Cognito usando `aws-jwt-verify`. El sistema administrativo debe transmitir el token por HTTPS en los argumentos de la API y excluirlo de los enlaces, del PDF y de los registros de aplicación.
 
 Los registros se guardan en `QuotesTable`, privada, cifrada y retenida en el stack CapturePayment, sin CRUD público de AppSync. Los enlaces de acceso no llevan datos personales. Las operaciones públicas de reintento requieren el token aleatorio de esa solicitud, que el servidor almacena como hash. Los límites por destinatario controlan nuevas solicitudes públicas. Los contadores de frecuencia expiran; los documentos no se eliminan cuando vence su tarifa.
 
