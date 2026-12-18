@@ -8,6 +8,7 @@ const sharedFiles = [
   ["src/data/grutaDeXilo.js", "gruta-de-xilo.js"],
   ["src/data/travesiaDelCafe.js", "travesia-del-cafe.js"],
   ["src/data/adventureTours.js", "adventure-tours.js"],
+  ["src/data/offroadRates.js", "offroad-rates.js"],
   ["public/assets/logo.png", "quote-logo.png"],
 ];
 for (const [source, target] of sharedFiles) {

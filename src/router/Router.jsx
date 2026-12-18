@@ -23,7 +23,6 @@ import AdventureTour from "../pages/Tours/Tours/AdventureTour";
 import { adventureTours } from "../data/adventureTours";
 import Tours4X4 from "../pages/Tours4x4/Tours4X4";
 import Trinidad from "../pages/Tours4x4/Tours/Trinidad/Trinidad";
-import Surrealista from "../pages/Tours4x4/Tours/Surrealista/Surrealista";
 import Nacimiento from "../pages/Tours4x4/Tours/Nacimiento/Nacimiento";
 import Miradores from "../pages/Tours4x4/Tours/Miradores/Miradores";
 import Nanacatli from "../pages/Tours4x4/Tours/Nanacatli/Nanacatli";
@@ -37,9 +36,9 @@ import CiudadVallesHotels from "../pages/Gallery/Hotels/CiudadValles/CiudadValle
 import Shop from "../pages/Shop/Shop";
 
 function Router() {
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const normalized = pathname.replace(/\/+$/, "") || "/";
-  if (legacyRedirects[normalized]) return <Navigate to={legacyRedirects[normalized]} replace />;
+  if (legacyRedirects[normalized]) return <Navigate to={{ pathname: legacyRedirects[normalized], search, hash }} replace />;
   if (![...publicPaths, ...privatePaths].includes(normalized)) return <NotFound />;
   return (
     <Routes>
@@ -76,7 +75,6 @@ function Router() {
       {/* tours 4x4 */}
       <Route path="/tours4x4" element={<Tours4X4 />} />
       <Route path="/tours4x4/trinidad" element={<Trinidad />} />
-      <Route path="/tours4x4/surrealista" element={<Surrealista />} />
       <Route path="/tours4x4/nacimiento" element={<Nacimiento />} />
       <Route path="/tours4x4/miradores" element={<Miradores />} />
       <Route path="/tours4x4/nanacatli" element={<Nanacatli />} />

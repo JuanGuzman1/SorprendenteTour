@@ -5,28 +5,21 @@ import { formatMoney } from "../../utils/guestCheckout";
 import { useCartContext, newCartItemId } from "../../context/CartContext";
 import { WhatsAppLink } from "../booking/BookingIntro";
 import QuoteRequest from "../../quotes/QuoteRequest";
+import { offroadVehicles } from "../../data/offroadRates";
 import "./PriceCard4x4.scss";
 
-const vehicles = [
-  { id: "u2p", name: "Unidad para 2 personas", capacity: "UTV, RZR o CAN-AM", image: "unidad-2-personas" },
-  { id: "ranger570", name: "Ranger 570", capacity: "4 personas", image: "ranger-570" },
-  { id: "maverickX3", name: "Maverick X3", capacity: "2 a 4 personas", image: "maverick-x3" },
-  { id: "polarisProS", name: "Polaris Pro S", capacity: "4 personas", image: "polaris-pro-s" },
-  { id: "defender", name: "Defender", capacity: "2 a 6 personas", image: "defender" },
-];
-
 export default function PriceCard4x4({ tour }) {
-  const [selectedId, setSelectedId] = useState(vehicles[0].id);
+  const [selectedId, setSelectedId] = useState(offroadVehicles[0].id);
   const [numUnits, setNumUnits] = useState(1);
   const { setCart } = useCartContext();
   const navigate = useNavigate();
-  const vehicle = vehicles.find(option => option.id === selectedId);
-  const basePrice = Number(tour?.[vehicle.id]);
+  const vehicle = offroadVehicles.find(option => option.id === selectedId);
+  const basePrice = Number(tour?.rates?.[vehicle.id] ?? tour?.[vehicle.id]);
   const available = Number.isFinite(basePrice) && basePrice > 0;
   const totalCents = available ? Math.round(basePrice * 100) * numUnits : 0;
   const item = {
     productId: tour?.id, kind: "TOUR4X4", departure: "xilitla", quantity: numUnits,
-    vehicle: vehicle.id, meal: false, name: tour?.name,
+    vehicle: vehicle.id, vehicleLabel: vehicle.name, meal: false, name: tour?.name,
   };
 
   function add() {
@@ -41,7 +34,7 @@ export default function PriceCard4x4({ tour }) {
       <fieldset className="vehicle-options" aria-describedby="vehicle-photo-note">
         <legend>Vehículo</legend>
         <p id="vehicle-photo-note">Fotos de referencia</p>
-        {vehicles.map(option => <label className="vehicle-option" key={option.id}>
+        {offroadVehicles.map(option => <label className="vehicle-option" key={option.id}>
           <img src={`/assets/images/tours4x4/vehiculos/${option.image}.webp`} alt="" width="80" height="60" loading="lazy" decoding="async" />
           <span><strong>{option.name}</strong><small>{option.capacity}</small></span>
           <input type="radio" name="booking-vehicle" value={option.id} checked={selectedId === option.id} onChange={() => setSelectedId(option.id)} />

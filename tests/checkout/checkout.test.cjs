@@ -109,11 +109,37 @@ test("4x4 uses the selected vehicle rate per unit",async()=>{
   const f=fixture();const [item]=await priceItems([{kind:"TOUR4X4",productId:"vehicle-1",departure:"xilitla",quantity:2,meal:false,vehicle:"rzr900"}],f.catalog);
   assert.equal(item.lineTotalCents,500000);assert.equal(item.vehicleLabel,"RZR 900");
 });
+test("4x4 flyer rates are authoritative for all 24 route and vehicle combinations", async () => {
+  const routes = [
+    ["5151d310-7705-4b0f-980e-63219fd942bc", [1600, 1900, 2500, 3500, 2200, 2500]],
+    ["650dcf18-f688-4b73-bc54-a7c8fb965e28", [2600, 2800, 3500, 4500, 3000, 3400]],
+    ["ea41bf8e-c08b-461d-b7a2-44f4ac471927", [3800, 4500, 5500, 7000, 5000, 6000]],
+    ["163f1e8a-30fe-4f64-a9ce-3a4b13c7869a", [3800, 4500, 5500, 7000, 5000, 6000]],
+  ];
+  const vehicles = ["u2p", "ranger570", "maverickX3", "polarisProS", "defender", "defenderFamiliar"];
+  const catalog = { get() { throw new Error("Published rates should not depend on the legacy catalog"); } };
+  for (const [productId, rates] of routes) {
+    const items = vehicles.map(vehicle => ({ kind: "TOUR4X4", productId, departure: "xilitla", quantity: 2, meal: false, vehicle }));
+    const priced = await priceItems(items, catalog);
+    assert.deepEqual(priced.map(item => item.unitAmountCents), rates.map(rate => rate * 100));
+    assert.deepEqual(priced.map(item => item.lineTotalCents), rates.map(rate => rate * 200));
+    assert.equal(priced[4].vehicleLabel, "Defender");
+    assert.equal(priced[5].vehicleLabel, "Defender familiar");
+  }
+});
 test("invalid product, quantities and vehicle selections cannot create a payment",async()=>{
   for(const change of [{quantity:1},{quantity:13},{productId:"missing"},{kind:"BAD"},{departure:"other"},{meal:"yes"}]){
     const f=fixture();Object.assign(f.input.items[0],change);await assert.rejects(f.prepare());assert.equal(f.calls.create,0);assert.equal(f.records.size,0);
   }
   const f=fixture();await assert.rejects(priceItems([{kind:"TOUR4X4",productId:"vehicle-1",departure:"ciudad-valles",quantity:1,meal:false,vehicle:"quad"}],f.catalog),/INVALID_CART/);
+});
+test("new requests with the former Surrealista ID use the Nanacatli route and price", async () => {
+  const oldItem = { kind: "TOUR4X4", productId: "ad72db1b-738d-4fe3-8cf0-1cab3fd5bb1a", departure: "xilitla", quantity: 2, meal: false, vehicle: "u2p" };
+  const [item] = await priceItems([oldItem]);
+  assert.equal(item.productId, "5151d310-7705-4b0f-980e-63219fd942bc");
+  assert.equal(item.name, "Ruta Nanacatli");
+  assert.equal(item.lineTotalCents, 320000);
+  await assert.rejects(priceItems([{ ...oldItem, vehicle: "quad" }]), /UNAVAILABLE_PRICE/);
 });
 test("unavailable tariffs stop before creating an order",async()=>{
   const f=fixture();f.products.TOUR.pppValles=0;await assert.rejects(f.prepare(),/UNAVAILABLE_PRICE/);assert.equal(f.records.size,0);

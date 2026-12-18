@@ -18,7 +18,12 @@ const pages = {
   "/galeria/hoteles/ciudad-valles": ["Hoteles en Ciudad Valles", "Conoce fotografías y opciones de hotel en Ciudad Valles para tu paquete con recorridos en la Huasteca Potosina."]
 };
 export const privatePaths = ["/checkout"];
-export const legacyRedirects = { "/login": "/checkout", "/confirmar-registro": "/checkout", "/reservaciones": "/checkout" };
+export const legacyRedirects = {
+  "/login": "/checkout",
+  "/confirmar-registro": "/checkout",
+  "/reservaciones": "/checkout",
+  "/tours4x4/surrealista": "/tours4x4/nanacatli",
+};
 export const publicPaths = [...Object.keys(pages), ...Object.keys(cities).flatMap(city => ["/tours/" + city, "/paquetes/" + city, ...tours.map(tour => "/tours/" + city + "/" + tour.slug)]), ...routes4x4.map(tour => "/tours4x4/" + tour.slug), ...guides.map(guide => "/guias/" + guide.slug)];
 export function pageMeta(pathname) {
   const path = pathname.replace(/\/+$/, "") || "/";

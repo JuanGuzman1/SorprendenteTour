@@ -27,7 +27,7 @@ export const guides = [{
     text: "Esta propuesta sirve como punto de partida para cotizar tres días de recorridos. Ajusta el orden según tu ciudad de salida, las noches de hotel y la disponibilidad. Los días de llegada y regreso pueden necesitar tiempo adicional; confirma los traslados antes de cerrar el itinerario."
   }, {
     heading: "Día 1: conoce Xilitla",
-    text: "Consulta el Tour Zacahuil y su visita al Jardín Surrealista. Si prefieres una salida más corta, pregunta por Nanacatli o el Tour Surrealista en vehículo 4x4. Revisa el detalle de cada ruta: pasar por el exterior de un atractivo no equivale a tener su entrada incluida."
+    text: "Consulta el Tour Zacahuil y su visita al Jardín Surrealista. Para una salida más corta, pregunta por la Ruta Nanacatli en vehículo 4x4. Revisa el detalle de cada ruta: pasar por el exterior de un atractivo no equivale a tener su entrada incluida."
   }, {
     heading: "Día 2: elige una experiencia de cascadas",
     text: "El Tour Enchiladas incluye una propuesta por Tamul y Cueva del Agua, mientras que Acamayas se enfoca en las cascadas del Meco y El Salto. Elige una de estas rutas con el equipo y confirma las actividades acuáticas y condiciones del río para tu fecha."

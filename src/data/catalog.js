@@ -100,13 +100,6 @@ export const routes4x4 = [{
   activity: "Sierra, senderismo y miradores",
   image: "/assets/images/tours4x4/trinidad/circle-1.jpg"
 }, {
-  slug: "surrealista",
-  name: "Tour Surrealista",
-  destination: "Paisajes de Xilitla",
-  duration: "1 h 20 min aprox.",
-  activity: "Miradores y paradas para fotos",
-  image: "/assets/images/tours4x4/surrealista/circle-1.jpg"
-}, {
   slug: "nacimiento",
   name: "Nacimiento Off Road",
   destination: "Nacimiento de Xilitla y Huichihuayán",

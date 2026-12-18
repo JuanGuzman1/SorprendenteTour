@@ -42,7 +42,7 @@ export default function QuoteRequest({ item, totalCents }) {
     <dialog ref={dialog} className="quote-dialog" aria-labelledby="quote-title" onCancel={event => { if (busy) event.preventDefault(); else setOpen(false); }} onClose={() => setOpen(false)}>
       <button type="button" className="quote-close" onClick={() => setOpen(false)} disabled={busy} aria-label="Cerrar cotización">✕</button>
       <p className="eyebrow">Tu viaje, por escrito</p><h2 id="quote-title">Cotiza {item.name}</h2>
-      <p className="quote-summary">{item.quantity} {item.kind === "TOUR4X4" ? "vehículo(s)" : "personas"} · {new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(totalCents / 100)} MXN</p>
+      <p className="quote-summary">{item.quantity} {item.kind === "TOUR4X4" ? "vehículo(s)" : "personas"}{item.vehicleLabel && ` · ${item.vehicleLabel}`} · {new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(totalCents / 100)} MXN</p>
       <p>Completa los datos de tu viaje. La cotización tendrá vigencia de cinco días; los horarios y la disponibilidad se confirman con el equipo.</p>
       <form onSubmit={submit} onChange={() => { if (!busy && !result) key.current = null; }}>
         <fieldset disabled={busy || Boolean(result)}><QuoteFields contact={contact} setContact={setContact} details={details} setDetails={updateDetails} quantity={item.quantity} vehicle={item.kind === "TOUR4X4"} lodging={item.kind === "BUNDLE"} ageRates={item} /></fieldset>

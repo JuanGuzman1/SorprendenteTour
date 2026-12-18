@@ -1,33 +1,11 @@
 import { BookingIntro, BookingSteps } from "../../../../components/booking/BookingIntro";
-import React, { useState, useEffect, useCallback } from "react";
+import React from "react";
 import "./Miradores.scss";
 import OffroadContacts from "../../../../components/booking/OffroadContacts";
-import { tours4X4IDs } from "../../../../data/toursIDs";
-import { API, graphqlOperation } from "../../../../utils/apiClient";
-import { getTour4x4 } from "../../../../graphql/queries";
+import { offroadRoutes } from "../../../../data/offroadRates";
 import PriceCard4x4 from "../../../../components/PriceCard4x4/PriceCard4x4";
 
 const Miradores = () => {
-  const [tourData, setTourData] = useState();
-
-  const fetchTour = useCallback(async () => {
-    const response = await API.graphql(
-      graphqlOperation(getTour4x4, {
-        id: tours4X4IDs.rutaMiradores,
-      })
-    );
-    const data = response.data.getTour4x4;
-
-    return data;
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    setTourData(undefined);
-    fetchTour().then(data => { if (active) setTourData(data); }).catch(() => { if (active) setTourData(null); });
-    return () => { active = false; };
-  }, [fetchTour]);
-
   return (
     <div className="mirador offroad-detail">
       <header className="page-hero"><div className="content-width"><p className="eyebrow">Xilitla 4x4</p><h1>Miradores de Xilitla en 4x4</h1></div></header>
@@ -105,7 +83,7 @@ const Miradores = () => {
           />
         </section>
       </div>
-      <PriceCard4x4 tour={tourData} />
+      <PriceCard4x4 tour={offroadRoutes.miradores} />
       <BookingSteps />
     </div>
   );

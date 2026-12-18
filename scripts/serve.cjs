@@ -11,7 +11,8 @@ const server = http.createServer((request,response) => {
  let pathname;
  try { pathname = decodeURIComponent(url.pathname); } catch { response.writeHead(400); return response.end("Bad request"); }
  if(pathname !== "/" && pathname.endsWith("/") && publicPaths.includes(pathname.replace(/\/+$/,""))) { response.writeHead(301,{Location:pathname.replace(/\/+$/,"") + url.search}); return response.end(); }
- if(legacyRedirects[pathname]) { response.writeHead(301,{Location:legacyRedirects[pathname]}); return response.end(); }
+ const redirect = legacyRedirects[pathname.replace(/\/+$/, "")];
+ if(redirect) { response.writeHead(301,{Location:redirect + url.search}); return response.end(); }
  let status = 200;
  let target = publicPaths.includes(pathname) ? path.join(root,pathname.slice(1),"index.html") : privatePaths.includes(pathname) ? path.join(root,"client.html") : path.resolve(root,"." + pathname);
  if(!target.startsWith(root + path.sep) || !fs.existsSync(target) || !fs.statSync(target).isFile()) { status = 404; target=path.join(root,"404.html"); }

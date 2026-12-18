@@ -2,12 +2,15 @@ const { createHash, randomBytes, randomUUID, timingSafeEqual } = require("node:c
 const { grutaDeXilo, priceGrutaDeXilo } = require("./gruta-de-xilo");
 const { travesiaDelCafe, priceTravesiaDelCafe } = require("./travesia-del-cafe");
 const { adventureTours, priceAdventureTour } = require("./adventure-tours");
+const { offroadRoutes, offroadVehicles, surrealistaRouteId } = require("./offroad-rates");
 
 const CITIES = new Set(["xilitla", "ciudad-valles"]);
-const VEHICLES = {
-  quad: "Cuatrimoto", u2p: "Unidad para 2 personas", rzr900: "RZR 900",
-  maverickX3: "Maverick X3", defender: "Defender",
-};
+const VEHICLES = new Map([
+  ...offroadVehicles.map(({ id, name }) => [id, name]),
+  ["quad", "Cuatrimoto"],
+  ["rzr900", "RZR 900"],
+]);
+const OFFROAD_ROUTES = new Map(Object.values(offroadRoutes).map(tour => [tour.id, tour]));
 
 function checkoutError(code, message) {
   const error = new Error(code + ": " + message);
@@ -50,22 +53,29 @@ async function priceItems(items, catalog) {
       throw checkoutError("INVALID_CART", "Revisa la cantidad y la ciudad de salida.");
     }
     if (typeof item.meal !== "boolean") throw checkoutError("INVALID_CART", "Revisa la opción de alimentos.");
-    if (item.kind === "TOUR4X4" && (item.departure !== "xilitla" || !VEHICLES[item.vehicle] || item.meal)) {
+    if (item.kind === "TOUR4X4" && (item.departure !== "xilitla" || !VEHICLES.has(item.vehicle) || item.meal)) {
       throw checkoutError("INVALID_CART", "Selecciona un vehículo disponible en Xilitla.");
     }
-    const product = await catalog.get(item.kind, item.productId);
+    const wasSurrealista = item.kind === "TOUR4X4" && item.productId === surrealistaRouteId;
+    const productId = wasSurrealista ? offroadRoutes.nanacatli.id : item.productId;
+    const publishedRoute = item.kind === "TOUR4X4" ? OFFROAD_ROUTES.get(productId) : undefined;
+    const publishedRate = publishedRoute?.rates[item.vehicle];
+    if (wasSurrealista && publishedRate === undefined) {
+      throw checkoutError("UNAVAILABLE_PRICE", "Selecciona un vehículo disponible para la Ruta Nanacatli.");
+    }
+    const product = publishedRate === undefined ? await catalog.get(item.kind, productId) : publishedRoute;
     if (!product?.name) throw checkoutError("UNAVAILABLE_PRODUCT", "Un recorrido ya no está disponible.");
     let field;
     if (item.kind === "TOUR") field = item.departure === "xilitla" ? "pppXilitla" : "pppValles";
     if (item.kind === "BUNDLE") field = "p" + Math.min(item.quantity, 5) + "p" + (item.departure === "xilitla" ? "Xilitla" : "Valles");
     if (item.kind === "TOUR4X4") field = item.vehicle;
-    const unitAmountCents = toCents(product[field]) + (item.kind === "TOUR" && item.meal ? 20000 : 0);
+    const unitAmountCents = toCents(publishedRate ?? product[field]) + (item.kind === "TOUR" && item.meal ? 20000 : 0);
     return {
-      kind: item.kind, productId: item.productId, name: product.name,
+      kind: item.kind, productId, name: product.name,
       departure: item.departure, quantity: item.quantity,
       meal: item.kind === "BUNDLE" || item.meal,
       vehicle: item.kind === "TOUR4X4" ? item.vehicle : null,
-      vehicleLabel: item.kind === "TOUR4X4" ? VEHICLES[item.vehicle] : null,
+      vehicleLabel: item.kind === "TOUR4X4" ? VEHICLES.get(item.vehicle) : null,
       unitAmountCents, lineTotalCents: unitAmountCents * item.quantity,
     };
   }));
