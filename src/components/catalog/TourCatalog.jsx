@@ -13,7 +13,7 @@ export default function TourCatalog({
     <header className={`page-hero ${offroad ? "page-hero-offroad" : ""}`}>
       <div className="content-width">
         <p className="eyebrow">{offroad ? "Una forma diferente de explorar" : "Cascadas, ríos y cultura"}</p>
-        <h1>{offroad ? "Tours en RZR y cuatrimoto en Xilitla" : city ? `Tours desde ${city}` : "Tours en la Huasteca Potosina"}</h1>
+        <h1>{offroad ? "Tours 4x4 en Xilitla" : city ? `Tours desde ${city}` : "Tours en la Huasteca Potosina"}</h1>
         <p>{offroad ? "Elige tu ruta por la sierra. Consulta el vehículo, las plazas y las condiciones del recorrido con nuestro equipo." : `Encuentra tu próxima aventura con guías locales. ${city ? `Consulta la recogida en tu hospedaje de ${city} y confirma el punto de encuentro y el horario para tu fecha.` : "Elige salida desde Xilitla o Ciudad Valles y consulta disponibilidad para tu fecha."}`}</p>
       </div>
     </header>

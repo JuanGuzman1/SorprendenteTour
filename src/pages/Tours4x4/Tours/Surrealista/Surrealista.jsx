@@ -1,8 +1,7 @@
 import { BookingIntro, BookingSteps } from "../../../../components/booking/BookingIntro";
 import React, { useState, useEffect, useCallback } from "react";
 import "./Surrealista.scss";
-import LocalPhoneRoundedIcon from "@mui/icons-material/LocalPhoneRounded";
-import EmailRoundedIcon from "@mui/icons-material/EmailRounded";
+import OffroadContacts from "../../../../components/booking/OffroadContacts";
 import { tours4X4IDs } from "../../../../data/toursIDs";
 import { API, graphqlOperation } from "../../../../utils/apiClient";
 import { getTour4x4 } from "../../../../graphql/queries";
@@ -67,9 +66,8 @@ const Surrealista = () => {
             </h2>
             <br />
             <p className="text-[20px] text-[#f37810] font-bold">
-              Este tour es para que no te pierdas de manejar y sacarte la foto
-              en un RZR o cuatrimoto en lugares muy bonitos en Xilitla, vive una
-              experiencia unica que pocas veces se puede repetir.
+              Recorre los caminos de Xilitla en un vehículo 4x4 y haz paradas
+              para tomar fotos de los paisajes.
               <br />
               <br />
               Duracion: 1:20 HRS Aprox
@@ -90,28 +88,7 @@ const Surrealista = () => {
             <h2 className="md:text-4xl text-2xl text-[#502610] font-bold">
               COTIZA Y RESERVA
             </h2>
-            <div className="flex">
-              <div className="text-white mr-1 md:text-sm text-xs">
-                <p>
-                  <LocalPhoneRoundedIcon />
-                  444-189-0212
-                </p>
-                <p>
-                  <LocalPhoneRoundedIcon />
-                  444-119-4889
-                </p>
-                <p>
-                  <LocalPhoneRoundedIcon />
-                  489-688-0496
-                </p>
-              </div>
-              <div className="text-white ml-1 md:text-sm text-xs">
-                <p>
-                  <EmailRoundedIcon />
-                  sorprendentetour@gmail.com
-                </p>
-              </div>
-            </div>
+            <OffroadContacts />
           </div>
         </div>
 

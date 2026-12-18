@@ -62,7 +62,7 @@ export default function Home() {
       <div className="content-width">
         <p className="eyebrow">Xilitla 4x4</p>
         <h2>La sierra se vive de otra manera</h2>
-        <p>Recorre los paisajes de Xilitla en RZR o cuatrimoto. Descubre rutas, miradores y paradas para disfrutar del camino.</p>
+        <p>Recorre los paisajes de Xilitla en un vehículo 4x4. Descubre rutas, miradores y paradas para disfrutar del camino.</p>
         <Link className="button button-light" to="/tours4x4">Explorar rutas 4x4 →</Link>
       </div>
     </section>

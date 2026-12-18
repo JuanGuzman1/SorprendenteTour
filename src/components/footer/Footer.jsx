@@ -1,6 +1,7 @@
 import { WhatsAppLink } from "../booking/BookingIntro";
 import React from "react";
 import { Link } from "react-router-dom";
+import { contactPhones } from "../../data/contactPhones";
 export default function Footer() {
   return <footer className="site-footer">
     <div className="content-width footer-grid">
@@ -25,8 +26,7 @@ export default function Footer() {
       <div>
         <h2>Contacto directo</h2>
         <WhatsAppLink className="footer-whatsapp" placement="pie-de-pagina">Consultar por WhatsApp →</WhatsAppLink>
-        <a href="tel:+524441890212">+52 444 189 0212</a>
-        <a href="tel:+524896880496">+52 489 688 0496</a>
+        {contactPhones.map(({ display, href }) => <a key={href} href={href}>+52 {display}</a>)}
         <a href="mailto:sorprendentetour@gmail.com">sorprendentetour@gmail.com</a>
         <p>
           Miguel Hidalgo 203, Zona Centro,

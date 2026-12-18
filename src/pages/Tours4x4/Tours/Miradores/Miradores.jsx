@@ -1,8 +1,7 @@
 import { BookingIntro, BookingSteps } from "../../../../components/booking/BookingIntro";
 import React, { useState, useEffect, useCallback } from "react";
 import "./Miradores.scss";
-import LocalPhoneRoundedIcon from "@mui/icons-material/LocalPhoneRounded";
-import EmailRoundedIcon from "@mui/icons-material/EmailRounded";
+import OffroadContacts from "../../../../components/booking/OffroadContacts";
 import { tours4X4IDs } from "../../../../data/toursIDs";
 import { API, graphqlOperation } from "../../../../utils/apiClient";
 import { getTour4x4 } from "../../../../graphql/queries";
@@ -67,10 +66,8 @@ const Miradores = () => {
             </h2>
             <br />
             <p className="text-[20px] text-[#f37810] font-bold">
-              Tour mas recomendado y preferido de muchos es este tour que te
-              llevaremos a lugares impresionantes de la sierra de Xilitla donde
-              podras observar flora y fauna maravillosa asi como una experiencia
-              unica de manejar un OFF ROAD, RZR, CAN AM o Cuatrimoto tu elije!.
+              Maneja un vehículo 4x4 por la sierra de Xilitla. El recorrido
+              incluye paradas en miradores para observar la flora y la fauna.
               <br />
               <br />
               Duracion: 2:30 HRS Aprox
@@ -94,28 +91,7 @@ const Miradores = () => {
             <h2 className="md:text-4xl text-2xl text-[#502610] font-bold">
               COTIZA Y RESERVA
             </h2>
-            <div className="flex">
-              <div className="text-white mr-1 md:text-sm text-xs">
-                <p>
-                  <LocalPhoneRoundedIcon />
-                  444-189-0212
-                </p>
-                <p>
-                  <LocalPhoneRoundedIcon />
-                  444-119-4889
-                </p>
-                <p>
-                  <LocalPhoneRoundedIcon />
-                  489-688-0496
-                </p>
-              </div>
-              <div className="text-white ml-1 md:text-sm text-xs">
-                <p>
-                  <EmailRoundedIcon />
-                  sorprendentetour@gmail.com
-                </p>
-              </div>
-            </div>
+            <OffroadContacts />
           </div>
         </div>
 

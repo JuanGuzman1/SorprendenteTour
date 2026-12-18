@@ -1,8 +1,7 @@
 import { BookingIntro, BookingSteps } from "../../../../components/booking/BookingIntro";
 import React, { useState, useEffect, useCallback } from "react";
 import "./Nanacatli.scss";
-import LocalPhoneRoundedIcon from "@mui/icons-material/LocalPhoneRounded";
-import EmailRoundedIcon from "@mui/icons-material/EmailRounded";
+import OffroadContacts from "../../../../components/booking/OffroadContacts";
 import { tours4X4IDs } from "../../../../data/toursIDs";
 import { API, graphqlOperation } from "../../../../utils/apiClient";
 import { getTour4x4 } from "../../../../graphql/queries";
@@ -31,7 +30,7 @@ const Nanacatli = () => {
 
   return (
     <div className="nanacatli offroad-detail">
-      <header className="page-hero"><div className="content-width"><p className="eyebrow">Xilitla 4x4</p><h1>Aldea Nanacatli en RZR o cuatrimoto</h1></div></header>
+      <header className="page-hero"><div className="content-width"><p className="eyebrow">Xilitla 4x4</p><h1>Aldea Nanacatli en 4x4</h1></div></header>
       <BookingIntro />
       <div className="offroad-photos">
         <div
@@ -67,9 +66,8 @@ const Nanacatli = () => {
             </h2>
             <br />
             <p className="text-[20px] text-[#f37810] font-bold">
-              En este tour te llevaremos a la hermosa aldea de Nanacatli en RZR
-              o Cuatrimoto donde podras dar un recorrido por el lugar, tomarte
-              fotos fantasticas.
+              Viaja en un vehículo 4x4 hasta la aldea de Nanacatli, donde podrás
+              recorrer el lugar y tomar fotos.
               <br />
               <br />
               Duracion: 1:20 HRS Aprox
@@ -88,28 +86,7 @@ const Nanacatli = () => {
             <h2 className="md:text-4xl text-2xl text-[#502610] font-bold">
               COTIZA Y RESERVA
             </h2>
-            <div className="flex">
-              <div className="text-white mr-1 md:text-sm text-xs">
-                <p>
-                  <LocalPhoneRoundedIcon />
-                  444-189-0212
-                </p>
-                <p>
-                  <LocalPhoneRoundedIcon />
-                  444-119-4889
-                </p>
-                <p>
-                  <LocalPhoneRoundedIcon />
-                  489-688-0496
-                </p>
-              </div>
-              <div className="text-white ml-1 md:text-sm text-xs">
-                <p>
-                  <EmailRoundedIcon />
-                  sorprendentetour@gmail.com
-                </p>
-              </div>
-            </div>
+            <OffroadContacts />
           </div>
         </div>
 

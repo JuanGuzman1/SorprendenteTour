@@ -5,7 +5,7 @@ export const siteOrigin = "https://www.sorprendentetour.com";
 const pages = {
   "/": ["Tours en la Huasteca Potosina con guías locales", "Explora cascadas, ríos y comunidades con Sorprendente Tour. Tours, paquetes con hotel y rutas 4x4 desde Xilitla y Ciudad Valles."],
   "/tours": ["Tours en la Huasteca Potosina", "Compara recorridos por Tamul, Puente de Dios, El Meco, Minas Viejas y Xilitla. Elige salida desde Xilitla o Ciudad Valles y consulta disponibilidad."],
-  "/tours4x4": ["Tours en RZR y cuatrimoto en Xilitla", "Descubre Trinidad, Miradores, Nanacatli y Nacimiento en Xilitla. Consulta duración, vehículo, plazas y cotización por unidad."],
+  "/tours4x4": ["Tours 4x4 en Xilitla", "Descubre Trinidad, Miradores, Nanacatli y Nacimiento en Xilitla. Consulta duración, vehículo, plazas y cotización por unidad."],
   "/paquetes": ["Paquetes con hotel en la Huasteca Potosina", "Elige paquetes de hospedaje y recorridos desde Xilitla o Ciudad Valles. Compara noches, tours y opciones de hotel y pide tu cotización."],
   "/guias": ["Guías de viaje a la Huasteca Potosina", "Planea dónde hospedarte, qué hacer en tres días y cómo elegir cascadas para un viaje en familia. Descubre nuestras guías locales."],
   "/nosotros": ["Nuestro equipo de guías locales", "Conoce a Sorprendente Tour y a nuestro equipo de guías de la Huasteca Potosina. Naturaleza, cultura y atención para planear tu visita."],

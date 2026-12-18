@@ -133,6 +133,9 @@ main:has(.catalog-page, .tour-detail, .offroad-detail) { background: #fff; }
 .offroad-copy > .flex > div:last-child ul { font-size: 16px; line-height: 1.9; }
 .offroad-copy > .flex > div:last-child h2 { font-size: 26px; }
 .offroad-copy > .flex > div:last-child .flex { flex-wrap: wrap; gap: 14px; }
+.offroad-contacts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 22px; max-width: 100%; }
+.offroad-contacts a { display: block; padding-block: 6px; text-decoration: underline; overflow-wrap: anywhere; }
+.offroad-contacts svg { vertical-align: middle; }
 .offroad-detail > .price-card { margin: 28px auto; width: min(600px,calc(100% - 48px)); }
 .bundle-layout { display: grid; grid-template-columns: 230px minmax(0,1fr) 280px; gap: 24px; width: min(1380px,calc(100% - 48px)); margin: 36px auto; align-items: start; }
 .bundle-layout aside, .bundle-layout > div, .bundle-layout section { width: 100%; margin: 0; }

@@ -57,12 +57,17 @@ test("hotel package food is included and occupancy selects the correct rate", ()
   fireEvent.change(screen.getByLabelText("Número de personas"),{target:{value:"3"}});
   expect(screen.getByText("$5,400.00")).toBeInTheDocument();
 });
-test("unavailable vehicle rates cannot be added", () => {
-  mount(<PriceCard4x4 tour={{id:"vehicle-fixture",name:"Trinidad",quad:900}} />);
-  expect(screen.getByText("$900.00")).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Vehículo"),{target:{value:"2"}});
+test("the 4x4 picker offers the current fleet and quotes vehicles without a rate on WhatsApp", () => {
+  mount(<PriceCard4x4 tour={{ id: "vehicle-fixture", name: "Trinidad", quad: 900, rzr900: 2500, u2p: 1400 }} />);
+  expect(screen.getAllByRole("radio")).toHaveLength(5);
+  expect(screen.queryByRole("radio", { name: /cuatrimoto|rzr 900/i })).not.toBeInTheDocument();
+  expect(screen.getByRole("radio", { name: "Polaris Pro S 4 personas" })).toBeInTheDocument();
+  expect(screen.getByText("$1,400.00")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("radio", { name: "Ranger 570 4 personas" }));
+  fireEvent.change(screen.getByLabelText("Número de unidades"), { target: { value: "2" } });
   expect(screen.queryByRole("button",{name:"Agregar al carrito"})).not.toBeInTheDocument();
-  expect(screen.getByRole("link",{name:"Consultar disponibilidad"}).href).toContain("Tour%20Acamayas");
+  const inquiry = new URL(screen.getByRole("link", { name: "Consultar tarifa por WhatsApp" }).href).searchParams.get("text");
+  expect(inquiry).toContain("Vehículo: Ranger 570. Unidades: 2.");
 });
 test("mobile menu closes with Escape and after navigation and offers no account gate", () => {
   mount(<Navbar />);

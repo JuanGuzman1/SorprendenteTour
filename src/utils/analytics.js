@@ -13,9 +13,10 @@ export function trackWhatsApp(experience = "consulta-general", placement = "fich
     ...details
   });
 }
-export function whatsappUrl(experience) {
+export function whatsappUrl(experience, vehicleSelection) {
   const subject = experience ? `${experience.name}, ${experience.destination}.` : "tours en la Huasteca Potosina.";
-  return `https://wa.me/524441890212?text=${encodeURIComponent(`Hola, quiero consultar disponibilidad para ${subject} Fecha: __. Adultos: __. Niños: __. Salida desde: ${experience?.city || "__"}.`)}`;
+  const selection = vehicleSelection ? ` Vehículo: ${vehicleSelection.name}. Unidades: ${vehicleSelection.quantity}.` : "";
+  return `https://wa.me/524441890212?text=${encodeURIComponent(`Hola, quiero consultar ${vehicleSelection ? "la tarifa y disponibilidad" : "disponibilidad"} para ${subject}${selection} Fecha: __. Adultos: __. Niños: __. Salida desde: ${experience?.city || "__"}.`)}`;
 }
 export function configureAnalytics() {
   if (isPreview) return;

@@ -4,6 +4,7 @@ import { API, graphqlOperation } from "../../utils/apiClient";
 import toast from "react-hot-toast";
 import { WhatsAppLink } from "../../components/booking/BookingIntro";
 import { isPreview } from "../../utils/previewMode";
+import { contactPhones } from "../../data/contactPhones";
 export default function Contact() {
   const initial = {
     name: "",
@@ -57,10 +58,10 @@ export default function Contact() {
         <p>Consulta nuestros tours, paquetes con hotel y recorridos 4x4. Te ayudamos a elegir y confirmar disponibilidad.</p>
         <p>
           <a href="mailto:sorprendentetour@gmail.com">sorprendentetour@gmail.com</a>
-          <br />
-          <a href="tel:+524441890212">Celular: +52 444 189 0212</a>
-          <br />
-          <a href="tel:+524896880496">Oficina: +52 489 688 0496</a>
+          {contactPhones.map(({ display, href }) => <React.Fragment key={href}>
+            <br />
+            <a href={href}>+52 {display}</a>
+          </React.Fragment>)}
         </p>
         <p>Miguel Hidalgo 203, Zona Centro, Xilitla, San Luis Potosí, C. P. 79900, México.</p>
         <p><a href="https://www.google.com/maps/search/?api=1&query=Miguel+Hidalgo+203+Xilitla+San+Luis+Potosi" target="_blank" rel="noopener noreferrer">Ver ubicación en el mapa ↗</a></p>

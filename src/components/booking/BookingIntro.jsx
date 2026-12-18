@@ -4,6 +4,7 @@ import { getExperience } from "../../data/catalog";
 import { trackWhatsApp, whatsappUrl } from "../../utils/analytics";
 export function WhatsAppLink({
   experience,
+  vehicleSelection,
   children = "Consultar disponibilidad",
   className = "button button-primary",
   placement = "ficha"
@@ -12,7 +13,7 @@ export function WhatsAppLink({
     pathname
   } = useLocation();
   const current = experience || getExperience(pathname);
-  return <a className={className} href={whatsappUrl(current)} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsApp(current?.slug, placement)}>{children}</a>;
+  return <a className={className} href={whatsappUrl(current, vehicleSelection)} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsApp(current?.slug, placement)}>{children}</a>;
 }
 export function BookingIntro() {
   const {
@@ -31,7 +32,7 @@ export function BookingIntro() {
         · Cotización
         {" "}{' '}{" "}{experience.unit}
       </p>
-      {experience.type === "4x4" && <p>Cuatrimoto, RZR o CAN-AM según disponibilidad. Confirma plazas, requisitos de conducción y condiciones para menores antes de reservar.</p>}{" "}{experience.type === "paquete" && <p>Elige noches, recorridos y hotel. La tarifa depende de la fecha, la ocupación y el hospedaje disponible.</p>}
+      {experience.type === "4x4" && <p>Elige entre los vehículos todoterreno disponibles. Confirma plazas, requisitos de conducción y condiciones para menores antes de reservar.</p>}{" "}{experience.type === "paquete" && <p>Elige noches, recorridos y hotel. La tarifa depende de la fecha, la ocupación y el hospedaje disponible.</p>}
     </div>
     <WhatsAppLink experience={experience} />
   </section>;

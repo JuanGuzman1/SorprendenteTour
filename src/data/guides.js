@@ -8,7 +8,7 @@ export const guides = [{
     text: "Antes de elegir hotel, prepara una lista de tus recorridos favoritos y consulta desde qué ciudad salen. El catálogo de Sorprendente Tour permite explorar opciones desde Xilitla y Ciudad Valles. La mejor base será la que se ajuste a tu itinerario y a tus noches disponibles."
   }, {
     heading: "Si tu prioridad es Xilitla",
-    text: "Revisa el Tour Zacahuil para conocer el Jardín Surrealista y otros atractivos de la zona. También puedes combinar tu estancia con una ruta en RZR o cuatrimoto: Trinidad, Miradores y Nanacatli tienen distintas duraciones. Confirma con el equipo el punto de encuentro y los requisitos de cada experiencia."
+    text: "Revisa el Tour Zacahuil para conocer el Jardín Surrealista y otros atractivos de la zona. También puedes combinar tu estancia con una ruta 4x4 por Trinidad, Miradores o Nanacatli. Confirma con el equipo el punto de encuentro y los requisitos de cada experiencia."
   }, {
     heading: "Si prefieres organizar tus salidas desde Ciudad Valles",
     text: "Compara las opciones del catálogo por destino: Tamul, Minas Viejas y Micos, Puente de Dios o las cascadas del Meco y El Salto. Evita decidir solo por el nombre comercial del tour; revisa los atractivos y pregunta por los traslados y horarios para la fecha de tu viaje."
